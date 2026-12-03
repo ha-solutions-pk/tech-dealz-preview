@@ -72,12 +72,166 @@ summary:focus-visible {
   overflow: hidden;
 }
 
+/* ---------- v2 motion: bold, transform/opacity only, mobile-fast ---------- */
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes hero-glow {
+  0%,
+  100% {
+    opacity: 0.1;
+  }
+  50% {
+    opacity: 0.24;
+  }
+}
+@keyframes float-soft {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Hero entrance: staggered, once on load */
+.enter {
+  animation: hero-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.d1 { animation-delay: 0.05s; }
+.d2 { animation-delay: 0.15s; }
+.d3 { animation-delay: 0.25s; }
+.d4 { animation-delay: 0.35s; }
+.d5 { animation-delay: 0.45s; }
+.d6 { animation-delay: 0.55s; }
+
+/* H1 accent underline draws in on load */
+.h1-underline {
+  background-image: linear-gradient(var(--color-accent), var(--color-accent));
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 100% 4px;
+  animation: underline-draw 0.8s 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  padding-bottom: 2px;
+}
+@keyframes underline-draw {
+  from {
+    background-size: 0% 4px;
+  }
+  to {
+    background-size: 100% 4px;
+  }
+}
+
+/* Hero glow + illustration float */
+.hero-glow {
+  animation: hero-glow 5s ease-in-out infinite;
+}
+.hero-img {
+  animation: float-soft 6s ease-in-out infinite;
+}
+
+/* Scroll reveals (driven by app/reveal.tsx) */
+.reveal {
+  opacity: 0;
+  transform: translateY(26px);
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Card hover: lift + accent border + icon wiggle */
+.card-lift {
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+.card-lift:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 28px rgba(11, 18, 32, 0.12);
+  border-color: var(--color-accent);
+}
+.icon-tile img {
+  transition: transform 0.25s ease;
+}
+.card-lift:hover .icon-tile img {
+  transform: rotate(-8deg) scale(1.12);
+}
+
+/* Buttons: step on hover, press on click */
+.btn-anim {
+  transition:
+    transform 0.15s ease,
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+.btn-anim:hover {
+  transform: translateY(-1px);
+}
+.btn-anim:active {
+  transform: translateY(0) scale(0.97);
+}
+
+/* Text links: underline draws on hover */
+.link-draw {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 2px;
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  transition: background-size 0.3s ease;
+}
+.link-draw:hover {
+  background-size: 100% 2px;
+}
+
+/* Reviews stars pop in */
+.stars-pop {
+  animation: pop-in 0.6s 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
   .faq-answer {
     transition: none;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .enter,
+  .hero-img,
+  .hero-glow,
+  .h1-underline,
+  .stars-pop {
+    animation: none !important;
   }
   *,
   *::before,
