@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Reveal from "./reveal";
 
 const FAQS: { q: string; a: string }[] = [
   {
@@ -43,35 +44,41 @@ export default function Faq() {
     <div>
       {FAQS.map((item, i) => {
         const isOpen = open === i;
+        /* Motion spec §5.9: one-shot reveal per item, stagger 60ms
+           (50ms on mobile). Accordion open/close behaviour untouched. */
         return (
-          <div
+          <Reveal
             key={item.q}
-            className="mb-3 rounded-xl border border-line bg-paper"
+            delay={i * 60}
+            mobileDelay={i * 50}
+            className="mb-3"
           >
-            <button
-              type="button"
-              aria-expanded={isOpen}
-              onClick={() => setOpen(isOpen ? null : i)}
-              className="flex min-h-14 w-full cursor-pointer items-center justify-between gap-4 px-5 text-left text-base font-bold text-text"
-            >
-              <span>{item.q}</span>
-              <span
-                aria-hidden="true"
-                className={`shrink-0 text-xl leading-none text-accent transition-transform duration-200 ${
-                  isOpen ? "rotate-180" : ""
-                }`}
+            <div className="rounded-xl border border-line bg-paper">
+              <button
+                type="button"
+                aria-expanded={isOpen}
+                onClick={() => setOpen(isOpen ? null : i)}
+                className="flex min-h-14 w-full cursor-pointer items-center justify-between gap-4 px-5 text-left text-base font-bold text-text"
               >
-                ⌄
-              </span>
-            </button>
-            <div className="faq-answer" data-open={isOpen}>
-              <div>
-                <p className="px-5 pb-[18px] text-[15px] leading-[26px] text-muted">
-                  {item.a}
-                </p>
+                <span>{item.q}</span>
+                <span
+                  aria-hidden="true"
+                  className={`shrink-0 text-xl leading-none text-accent transition-transform duration-200 ${
+                    isOpen ? "rotate-180" : ""
+                  }`}
+                >
+                  ⌄
+                </span>
+              </button>
+              <div className="faq-answer" data-open={isOpen}>
+                <div>
+                  <p className="px-5 pb-[18px] text-[15px] leading-[26px] text-muted">
+                    {item.a}
+                  </p>
+                </div>
               </div>
             </div>
-          </div>
+          </Reveal>
         );
       })}
     </div>

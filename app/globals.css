@@ -149,19 +149,14 @@ summary:focus-visible {
   animation: float-soft 6s ease-in-out infinite;
 }
 
-/* Scroll reveals (driven by app/reveal.tsx) */
-.reveal {
-  opacity: 0;
-  transform: translateY(26px);
-  transition:
-    opacity 0.7s ease,
-    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-  transition-delay: var(--reveal-delay, 0ms);
-  will-change: opacity, transform;
-}
-.reveal.is-visible {
-  opacity: 1;
-  transform: translateY(0);
+/* Scroll reveals are now driven by app/reveal.tsx (motion whileInView).
+   The hidden state lives only in JS after hydration, so server-rendered
+   HTML is fully visible with JS disabled (motion spec §7.1). No .reveal
+   CSS rule remains — nothing hides content without JS. */
+
+/* Header shadow toggle (motion spec §4.1): class toggle only, never animated */
+.header-scrolled {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
 }
 
 /* Card hover: lift + accent border + icon wiggle */
@@ -221,17 +216,35 @@ summary:focus-visible {
   .faq-answer {
     transition: none;
   }
-  .reveal {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
   .enter,
   .hero-img,
   .hero-glow,
   .h1-underline,
   .stars-pop {
     animation: none !important;
+  }
+  /* Motion spec §7.2 — new scrubbed elements, second line of defence
+     (useReducedMotion() is the first: pins/wipes are never created). */
+  .scroll-progress {
+    display: none;
+  }
+  .ba-wipe-after {
+    clip-path: inset(0) !important;
+  }
+  .ba-frame {
+    position: static !important;
+  }
+  .ba-divider {
+    display: none;
+  }
+  .hiw-line {
+    transform: scaleX(1) !important;
+  }
+  .why-words span {
+    opacity: 1 !important;
+  }
+  .acc-parallax img {
+    transform: none !important;
   }
   *,
   *::before,

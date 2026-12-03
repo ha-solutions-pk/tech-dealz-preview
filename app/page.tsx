@@ -1,5 +1,12 @@
 import Faq from "./faq";
 import Reveal from "./reveal";
+import BeforeAfter from "./before-after";
+import CountUp from "./count-up";
+import Hero from "./hero";
+import HowLine from "./how-line";
+import ParallaxFigure from "./parallax-figure";
+import WhyWords from "./why-words";
+import { ScrollProgress, SiteHeader } from "./chrome";
 
 const WA = "https://wa.me/923324440702";
 const TEL = "tel:+923324440702";
@@ -216,124 +223,11 @@ function SectionHeading({
 export default function Home() {
   return (
     <>
-      {/* ---------- Header (slim, sticky) ---------- */}
-      <header className="sticky top-0 z-10 border-b border-card-border bg-ink">
-        <div className="mx-auto flex h-[60px] max-w-[1120px] items-center justify-between px-5 lg:h-[68px] lg:px-8">
-          <a
-            href="#home"
-            className="text-xl font-extrabold tracking-[-0.02em] text-white"
-          >
-            Tech <span className="text-accent">Dealz</span>
-          </a>
-          <nav className="hidden items-center gap-7 lg:flex" aria-label="Main">
-            {NAV.map((n) => (
-              <a
-                key={n.href}
-                href={n.href}
-                className="text-[15px] text-muted-dark transition-colors hover:text-white"
-              >
-                {n.label}
-              </a>
-            ))}
-          </nav>
-          <div className="flex items-center gap-3">
-            <a
-              href={TEL}
-              className="btn-anim hidden min-h-11 items-center justify-center rounded-xl border border-white/40 px-4 text-[15px] font-bold text-white lg:inline-flex"
-            >
-              Call
-            </a>
-            <a
-              href={WA}
-              className="btn-anim inline-flex min-h-11 items-center justify-center rounded-xl bg-whatsapp px-4 text-[15px] font-bold text-wa-text transition-colors hover:bg-wa-hover"
-            >
-              WhatsApp
-            </a>
-          </div>
-        </div>
-      </header>
+      <ScrollProgress />
+      <SiteHeader />
 
       <main id="home">
-        {/* ---------- Hero ---------- */}
-        <section className="hero-bg relative overflow-hidden text-white">
-          <div
-            aria-hidden="true"
-            className="hero-glow pointer-events-none absolute -top-24 right-0 h-72 w-72 rounded-full bg-accent opacity-[0.12] blur-3xl"
-          />
-          <div className="relative mx-auto max-w-[1120px] px-5 py-14 lg:px-8 lg:py-20">
-            <div className="grid gap-8 lg:grid-cols-[55%_45%] lg:items-center">
-              <div>
-                <p className="enter d1 mb-3 text-xs font-bold uppercase tracking-[0.12em] text-accent">
-                  Laptop repair &amp; accessories · Rehmat Market, Wapda Town
-                </p>
-                <h1 className="enter d2 max-w-[560px] text-[34px] font-extrabold leading-10 tracking-[-0.02em] lg:text-[56px] lg:leading-[60px]">
-                  <span className="block">Laptop fixed.</span>
-                  <span className="block">Right here in</span>
-                  <span className="block">
-                    <span className="h1-underline">Wapda Town.</span>
-                  </span>
-                </h1>
-                <p className="enter d3 mt-4 max-w-[480px] text-[17px] leading-7 text-muted-dark">
-                  Laptop repair and accessories at Shop 24k, Usmania Tower,
-                  Rehmat Market — message us on WhatsApp first, or walk in.
-                </p>
-                <div className="enter d4 mt-6 flex flex-col gap-3 lg:flex-row">
-                  <a
-                    href={WA}
-                    className="btn-anim inline-flex min-h-[52px] items-center justify-center rounded-xl bg-whatsapp px-[22px] text-base font-bold text-wa-text transition-colors hover:bg-wa-hover"
-                  >
-                    WhatsApp {PHONE}
-                  </a>
-                  <a
-                    href="#visit"
-                    className="btn-anim inline-flex min-h-[52px] items-center justify-center rounded-xl border border-white/40 px-[22px] text-base font-bold text-white"
-                  >
-                    Visit the shop →
-                  </a>
-                </div>
-              </div>
-              <div className="enter d3 relative overflow-hidden rounded-2xl border border-[#243247] bg-ink-2">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/images/hero-repair.png"
-                  alt="Illustration of a laptop being repaired, with tools on a bench"
-                  width={1920}
-                  height={1200}
-                  className="hero-img block h-auto w-full"
-                />
-                <p className="px-5 pb-4 pt-1 text-center text-[13px] text-muted-dark">
-                  Illustration — not a photo of the shop.
-                </p>
-              </div>
-            </div>
-
-            {/* Trust strip — only the four verified facts */}
-            <div className="enter d6 mt-8 grid grid-cols-2 gap-5 border-t border-card-border pt-5 lg:mt-12 lg:grid-cols-4">
-              <div>
-                <b className="block text-base text-white">
-                  <span className="text-star">★</span> 4.9
-                </b>
-                <span className="text-sm text-muted-dark">
-                  on MyKarigar (30 reviews)
-                </span>
-              </div>
-              <div>
-                <b className="block text-base text-white">Mon–Sun</b>
-                <span className="text-sm text-muted-dark">1–11 PM</span>
-              </div>
-              <div>
-                <b className="block text-base text-white">Rehmat Market</b>
-                <span className="text-sm text-muted-dark">
-                  Wapda Town, Lahore
-                </span>
-              </div>
-              <div>
-                <b className="block text-base text-white">{PHONE}</b>
-                <span className="text-sm text-muted-dark">WhatsApp / Call</span>
-              </div>
-            </div>
-          </div>
-        </section>
+        <Hero />
 
         {/* ---------- Trust pillars ---------- */}
         <section className="mx-auto max-w-[1120px] scroll-mt-[76px] px-5 py-14 lg:px-8 lg:py-[88px]">
@@ -365,7 +259,12 @@ export default function Home() {
             />
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
               {REPAIRS.map((r, i) => (
-                <Reveal key={r.title} delay={(i % 3) * 70} className="h-full">
+                <Reveal
+                  key={r.title}
+                  delay={(i % 3) * 70}
+                  mobileDelay={0}
+                  className="h-full"
+                >
                   <article className="card-lift flex h-full min-h-[168px] flex-col rounded-[14px] border border-line bg-paper p-5">
                     <ImgTile src={r.icon} alt="" />
                     <h3 className="mb-1.5 text-lg font-bold leading-6">
@@ -386,7 +285,7 @@ export default function Home() {
                   </article>
                 </Reveal>
               ))}
-              <Reveal delay={70} className="h-full">
+              <Reveal delay={70} mobileDelay={0} className="h-full">
                 <article className="card-lift flex h-full min-h-[168px] flex-col rounded-[14px] border border-ink bg-ink p-5 text-white">
                   <h3 className="mb-1.5 text-lg font-bold leading-6">
                     Something else wrong?
@@ -416,9 +315,16 @@ export default function Home() {
             title="Four steps. No surprises."
             intro="No forms, no booking system. Just message us or walk in."
           />
-          <ol className="grid gap-5 lg:grid-cols-4">
-            {STEPS.map((s, i) => (
-              <Reveal as="li" key={s.title} delay={i * 80}>
+          <HowLine>
+            <ol className="grid gap-5 lg:grid-cols-4">
+              {STEPS.map((s, i) => (
+                <Reveal
+                  as="li"
+                  key={s.title}
+                  delay={i * 80}
+                  mobileDelay={i * 60}
+                  mobileMaxWidth={1024}
+                >
                 <div className="flex gap-3.5 lg:flex-col">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent text-lg font-extrabold text-white">
                     {i + 1}
@@ -432,7 +338,8 @@ export default function Home() {
                 </div>
               </Reveal>
             ))}
-          </ol>
+            </ol>
+          </HowLine>
         </section>
 
         {/* ---------- Shop stock ---------- */}
@@ -445,17 +352,15 @@ export default function Home() {
             />
             <div className="mb-5 grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-5">
               {ACC_GROUPS.map((g, i) => (
-                <Reveal key={g.label} delay={i * 70} className="h-full">
+                <Reveal
+                  key={g.label}
+                  delay={i * 70}
+                  mobileDelay={(i % 2) * 70}
+                  mobileMaxWidth={1024}
+                  className="h-full"
+                >
                   <figure className="card-lift h-full overflow-hidden rounded-[14px] border border-line bg-paper">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={g.img}
-                      alt={g.alt}
-                      width={1600}
-                      height={1200}
-                      loading="lazy"
-                      className="block aspect-[4/3] h-auto w-full object-cover"
-                    />
+                    <ParallaxFigure src={g.img} alt={g.alt} />
                     <figcaption className="px-4 py-3 text-sm font-bold leading-5">
                       {g.label}
                     </figcaption>
@@ -469,7 +374,13 @@ export default function Home() {
             </p>
             <div className="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-5">
               {ACCESSORIES.map((a, i) => (
-                <Reveal key={a.name} delay={(i % 4) * 60} className="h-full">
+                <Reveal
+                  key={a.name}
+                  delay={(i % 4) * 60}
+                  mobileDelay={(i % 2) * 60}
+                  mobileMaxWidth={1024}
+                  className="h-full"
+                >
                   <article className="card-lift h-full rounded-[14px] border border-line bg-paper p-4">
                     <ImgTile src={a.icon} alt="" />
                     <h3 className="mb-1 text-base font-bold leading-6">
@@ -496,56 +407,7 @@ export default function Home() {
         </section>
 
         {/* ---------- Before / after (illustrations, not photos) ---------- */}
-        <section className="mx-auto max-w-[1120px] scroll-mt-[76px] px-5 py-14 lg:px-8 lg:py-[88px]">
-          <SectionHeading
-            eyebrow="Before / after"
-            title="Your device, like brand new."
-          />
-          <div className="grid gap-4 sm:grid-cols-2 lg:gap-5">
-            <Reveal className="h-full">
-              <figure className="card-lift h-full overflow-hidden rounded-2xl border border-line bg-ink-2">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/images/before-after-cracked.png"
-                  alt="Illustration of a laptop with a cracked screen"
-                  width={1792}
-                  height={1344}
-                  loading="lazy"
-                  className="block h-auto w-full"
-                />
-                <figcaption className="flex items-center justify-between gap-3 px-5 py-4">
-                  <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.12em] text-white">
-                    Before
-                  </span>
-                  <span className="text-sm text-muted-dark">Cracked screen</span>
-                </figcaption>
-              </figure>
-            </Reveal>
-            <Reveal delay={90} className="h-full">
-              <figure className="card-lift h-full overflow-hidden rounded-2xl border border-line bg-ink-2">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/images/before-after-fixed.png"
-                  alt="Illustration of a laptop with a fixed screen"
-                  width={1824}
-                  height={1376}
-                  loading="lazy"
-                  className="block h-auto w-full"
-                />
-                <figcaption className="flex items-center justify-between gap-3 px-5 py-4">
-                  <span className="rounded-full bg-accent px-3 py-1 text-xs font-bold uppercase tracking-[0.12em] text-white">
-                    After
-                  </span>
-                  <span className="text-sm text-muted-dark">Fixed screen</span>
-                </figcaption>
-              </figure>
-            </Reveal>
-          </div>
-          <p className="mt-5 text-[13px] leading-5 text-muted">
-            Illustrations — drawings of a cracked and a fixed screen, not
-            photos of a real repair.
-          </p>
-        </section>
+        <BeforeAfter />
 
         {/* ---------- Why Tech Dealz ---------- */}
         <section className="mx-auto max-w-[1120px] scroll-mt-[76px] px-5 py-14 lg:px-8 lg:py-[88px]">
@@ -556,13 +418,7 @@ export default function Home() {
                   eyebrow="Why Tech Dealz"
                   title="A real repair bench. A shop you can visit."
                 />
-                <p className="mb-4 max-w-[640px] text-base leading-[26px] text-muted">
-                  Tech Dealz is a repair shop in Rehmat Market, Wapda Town, run
-                  by Muhammad Arsal. We repair every type of laptop problem —
-                  screen, battery, keyboard, motherboard, and more — and we keep
-                  laptop and mobile accessories in the shop. Diagnosis is free,
-                  and you can walk in any day from 1 to 11 PM.
-                </p>
+                <WhyWords />
                 <ul className="mt-4">
                   {[
                     "Every type of laptop repair, in one shop",
@@ -635,7 +491,7 @@ export default function Home() {
                 ★★★★★
               </div>
               <div className="mt-2 text-[44px] font-extrabold leading-[52px]">
-                4.9
+                <CountUp />
               </div>
               <p className="mb-5 text-muted">stars from 30 reviews on MyKarigar</p>
               <a
@@ -735,7 +591,8 @@ export default function Home() {
 
       {/* ---------- Footer ---------- */}
       <footer className="bg-ink py-10 text-muted-dark lg:py-14">
-        <div className="mx-auto max-w-[1120px] px-5 text-sm lg:px-8">
+        <Reveal>
+          <div className="mx-auto max-w-[1120px] px-5 text-sm lg:px-8">
           <a href="#home" className="mb-3 block text-xl font-extrabold text-white">
             Tech <span className="text-accent">Dealz</span>
           </a>
@@ -766,7 +623,8 @@ export default function Home() {
           <p className="mt-4 text-[13px] text-[#5A6575]">
             Portfolio showcase — visit the shop for repair and accessories.
           </p>
-        </div>
+          </div>
+        </Reveal>
       </footer>
     </>
   );
