@@ -1,55 +1,73 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ComponentType } from "react";
 import {
-  motion,
   useMotionValue,
   useReducedMotion,
-  useSpring,
-  useTransform,
+  type MotionValue,
 } from "motion/react";
 import Reveal from "./reveal";
-import { useMounted } from "./motion-helpers";
+import {
+  applyRange,
+  documentTop,
+  useMeasuredProgress,
+  useMediaQuery,
+  useMounted,
+} from "./motion-helpers";
+import { PARTS, WA, type Part, type ZoomState } from "./laptop-parts";
+import type { Laptop3DProps } from "./laptop-3d";
 
-const WA = "https://wa.me/923324440702";
-
-/* Phase 9 + 9.1-fix — interactive laptop diagram, static exploded stack
-   + click-to-zoom.
-   The exploded render (public/images/laptop-exploded.png) was sliced
-   into 5 layer strips (public/images/laptop-layer-*.png) at the dark
-   gaps between components. The strips tile exactly back to the original
-   (verified: the exploded composite is pixel-identical to the source).
-   Phase 9.1 added a scroll-scrubbed explode (pinned on desktop, sticky
-   150vh scrub on mobile) that started from an assembled laptop. The
-   owner rejected it (4 Dec 2026 13:02 PKT): the assembled first view
-   did not look like a packed complete laptop, and scrolling made the
-   layers look like images stretching far away. This fix removes the
-   scrub and the pin/sticky behaviour entirely: the section renders the
-   FULLY EXPLODED stack statically — all 5 layers at their exploded
-   positions, all 10 dots visible from the start, no scroll-driven
-   motion at all. That is the Phase 9 look the owner already approved.
-   Clicking a part zooms its layer: the layer scales up and tilts
-   toward the viewer while the detail panel updates; clicking the same
-   part again, another part, or the close control returns to the
-   exploded stack.
+/* Phase 10 — REAL 3D laptop diagram (Three.js, app/laptop-3d.tsx).
+   Replaces the Phase 9/9.2 strip-based diagram. The user chose the
+   real-3D route (4 Dec 2026 13:47 PKT: "Build the real 3D diagram
+   instead") over the generated-render rebuild; Phase 9.2 is
+   superseded and its closed-laptop image is no longer used.
+   The user rejected the 9.1 scroll version (4 Dec 2026 13:02 PKT):
+   the assembled first view did not look like a packed complete
+   laptop, scrolling made the layers look like images stretching far
+   away, and the page scrolled past before the laptop was fully open.
+   The 3D scene answers each complaint:
+   1. COMPLETE LAPTOP FIRST. The scene opens on the real closed
+      laptop (lid shut) — nothing visible except the closed laptop.
+   2. BOUNDED SPACING. Scroll opens the lid on its hinge first, then
+      the parts lift out with capped heights; the fully exploded stack
+      fits the frame with margins at 390px and 1440px, constant scale,
+      no part leaving the frame.
+   3. PIN UNTIL FULLY OPEN. The scrub runs over 2.5 viewport heights
+      and the pin holds 0.3vh past progress 1.0; the explode completes
+      at progress 0.85, so the laptop sits fully open, pinned, before
+      the page moves on (desktop pinned, mobile sticky — the Phase 6
+      wipe pattern).
+   Clicking a part zooms the camera toward it and tilts it toward the
+   viewer; other parts dim; the detail panel updates with the verbatim
+   copy. Hotspots are HTML buttons projected from the 3D part
+   positions (44px, aria-pressed, focus ring).
    Parts are the 10 physical repairs from the copy file
    (content/sitemap-and-copy.md §5); symptom + fix text is verbatim.
-   Positions are % of the exploded render (1920×1280). Software /
-   Windows install, data recovery and diagnostics are not parts on the
-   diagram — they are named in the line under it. */
+   Software / Windows install, data recovery and diagnostics are not
+   parts on the diagram — they are named in the line under it.
+   The strip-based exploded stack is kept as the poster (shown while
+   the 3D component loads) and as the server HTML / no-JS / WebGL-
+   failure fallback. */
 
 const IMG_W = 1920;
 const IMG_H = 1280;
 
+/* Pin: scrub over 2.5vh of scrolling, wrapper 0.3vh taller so the
+   fully-open stack holds, pinned, after progress reaches 1.0. */
+const SCRUB_VH = 2.5;
+const HOLD_VH = 0.3;
+
 type Layer = {
   id: string;
   src: string;
-  y0: number; // strip top, image px
+  y0: number; // strip top at the exploded position, image px
   h: number; // strip height, image px
 };
 
 /* Strip geometry from the source render (research/phase91/
-   strips.json). Strips sit at their exploded positions. */
+   strips.json). The five strips tile exactly to the original
+   exploded render. */
 const LAYERS: Layer[] = [
   { id: "lid", src: "/images/laptop-layer-lid.png", y0: 0, h: 190 },
   { id: "display", src: "/images/laptop-layer-display.png", y0: 190, h: 170 },
@@ -57,136 +75,6 @@ const LAYERS: Layer[] = [
   { id: "motherboard", src: "/images/laptop-layer-motherboard.png", y0: 608, h: 240 },
   { id: "base", src: "/images/laptop-layer-base.png", y0: 848, h: 432 },
 ];
-
-type Part = {
-  id: string;
-  num: number;
-  title: string;
-  symptom: string;
-  fix: string;
-  icon: string;
-  layer: string;
-  x: number; // % of the full render width
-  y: number; // % of the full render height
-};
-
-const PARTS: Part[] = [
-  {
-    id: "screen",
-    num: 1,
-    title: "Screen repair",
-    symptom:
-      "Cracked, flickering, or black screen — or lines across the display.",
-    fix: "We fit a replacement screen and check the display, hinges, and camera before handing it back.",
-    icon: "/icons/repair-screen.svg",
-    layer: "lid",
-    x: 38,
-    y: 7,
-  },
-  {
-    id: "panel",
-    num: 2,
-    title: "Panel change",
-    symptom: "The display is damaged and needs a new panel.",
-    fix: "We replace the full display panel and test brightness and colours before handing it back.",
-    icon: "/icons/repair-panel.svg",
-    layer: "display",
-    x: 62,
-    y: 18,
-  },
-  {
-    id: "keyboard",
-    num: 3,
-    title: "Keyboard replacement",
-    symptom: "Keys missing, stuck, or typing the wrong letters.",
-    fix: "We replace the keyboard and test every key before handing it back.",
-    icon: "/icons/repair-keyboard.svg",
-    layer: "keyboard",
-    x: 40,
-    y: 31,
-  },
-  {
-    id: "motherboard",
-    num: 4,
-    title: "Motherboard repair",
-    symptom: "Won't turn on, no power, or shuts down for no reason.",
-    fix: "We diagnose the board, repair or replace the faulty part, and test power-on before handing it back.",
-    icon: "/icons/repair-motherboard.svg",
-    layer: "motherboard",
-    x: 55,
-    y: 49,
-  },
-  {
-    id: "ram",
-    num: 5,
-    title: "RAM",
-    symptom: "Slow, freezing, or can't keep up with your work.",
-    fix: "We fit more RAM to speed the laptop up — message us on WhatsApp to ask what fits your laptop.",
-    icon: "/icons/repair-ram.svg",
-    layer: "base",
-    x: 35,
-    y: 72,
-  },
-  {
-    id: "ssd",
-    num: 6,
-    title: "SSD",
-    symptom: "Slow to start, or the drive has failed.",
-    fix: "We fit a new SSD for faster start-up and more storage — message us on WhatsApp to ask what fits your laptop.",
-    icon: "/icons/repair-ssd.svg",
-    layer: "base",
-    x: 68,
-    y: 73,
-  },
-  {
-    id: "battery",
-    num: 7,
-    title: "Battery replacement",
-    symptom:
-      "Dies quickly, only works while plugged in, or the battery is swollen.",
-    fix: "We fit a new battery and check charging and backup before handing it back.",
-    icon: "/icons/repair-battery.svg",
-    layer: "base",
-    x: 45,
-    y: 79,
-  },
-  {
-    id: "charging-port",
-    num: 8,
-    title: "Charging port repair",
-    symptom:
-      "Loose charger, only charges at an angle, or not charging at all.",
-    fix: "We repair or replace the charging port and check it holds the charger firmly.",
-    icon: "/icons/repair-charging-port.svg",
-    layer: "base",
-    x: 74,
-    y: 82,
-  },
-  {
-    id: "hdd",
-    num: 9,
-    title: "HDD",
-    symptom: "Old hard drive failing, noisy, or full.",
-    fix: "We replace the failing hard drive with a new one.",
-    icon: "/icons/repair-hdd.svg",
-    layer: "base",
-    x: 36,
-    y: 86,
-  },
-  {
-    id: "body",
-    num: 10,
-    title: "Body change",
-    symptom: "Cracked, bent, or broken laptop body.",
-    fix: "We replace the damaged body parts and refit the screen, keyboard, and ports.",
-    icon: "/icons/repair-body.svg",
-    layer: "base",
-    x: 58,
-    y: 90,
-  },
-];
-
-type ZoomState = { part: Part; tx: number; ty: number } | null;
 
 /* Dot position inside its strip, as % of the strip height. */
 function topInStrip(part: Part, layer: Layer): number {
@@ -200,7 +88,8 @@ function DiagramHeading() {
         See what&rsquo;s inside your laptop.
       </h2>
       <p className="mb-8 max-w-[640px] text-base leading-[26px] text-text lg:mb-12">
-        Tap a part to see the problem it causes and how we fix it.
+        Scroll to take it apart, then tap a part to see the problem it
+        causes and how we fix it.
       </p>
     </Reveal>
   );
@@ -266,31 +155,28 @@ function PartDot({
   part,
   layer,
   active,
-  zoomed,
   onClick,
+  interactive = true,
 }: {
   part: Part;
   layer: Layer;
   active: boolean;
-  zoomed: ZoomState;
   onClick: (part: Part) => void;
+  interactive?: boolean;
 }) {
-  const isZoomed = zoomed?.part.id === part.id;
   return (
     <button
       type="button"
       onClick={() => onClick(part)}
       aria-pressed={active}
       aria-label={`${part.title} — part ${part.num} of 10`}
-      className="dot-in absolute flex h-11 w-11 items-center justify-center"
+      aria-hidden={interactive ? undefined : true}
+      tabIndex={interactive ? 0 : -1}
+      className="dot-in pointer-events-auto absolute flex h-11 w-11 items-center justify-center"
       style={{
         left: `calc(${part.x}% - 22px)`,
         top: `calc(${topInStrip(part, layer)}% - 22px)`,
-        transform:
-          isZoomed && zoomed
-            ? `translate(${zoomed.tx}px, ${zoomed.ty}px)`
-            : undefined,
-        transition: "transform 0.5s cubic-bezier(0.22,1,0.36,1)",
+        pointerEvents: interactive ? "auto" : "none",
       }}
     >
       <span
@@ -306,205 +192,9 @@ function PartDot({
   );
 }
 
-/* One layer strip in the static exploded stack. The outer div positions
-   the strip; the inner div carries the click-to-zoom transform (scale +
-   tilt toward the viewer) on a CSS transition — two systems, two
-   elements, never mixed on one. Dots are children of the outer div so
-   they travel with the strip but never scale with the zoom; they take
-   the same zoom translate so they stay on their part. */
-function LayerStrip({
-  layer,
-  index,
-  zoom,
-  selected,
-  onDotClick,
-}: {
-  layer: Layer;
-  index: number;
-  zoom: ZoomState;
-  selected: Part;
-  onDotClick: (part: Part) => void;
-}) {
-  const isZoomed = zoom?.part.layer === layer.id;
-  const zoomPart = isZoomed && zoom ? zoom.part : null;
-  const rotateY = zoomPart ? (50 - zoomPart.x) * 0.12 : 0;
-  const parts = PARTS.filter((p) => p.layer === layer.id);
-  return (
-    <div
-      className="absolute left-0 w-full [perspective:1000px] transition-opacity duration-500"
-      style={{
-        top: `${(layer.y0 / IMG_H) * 100}%`,
-        height: `${(layer.h / IMG_H) * 100}%`,
-        zIndex: isZoomed ? 10 : LAYERS.length - index,
-        opacity: zoom && !isZoomed ? 0.35 : 1,
-      }}
-    >
-      <div
-        className="laptop-layer-zoom h-full w-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
-        style={
-          isZoomed && zoom && zoomPart
-            ? {
-                transform: `translate(${zoom.tx}px, ${zoom.ty}px) scale(1.55) rotateX(10deg) rotateY(${rotateY}deg)`,
-                transformOrigin: `${zoomPart.x}% ${topInStrip(zoomPart, layer)}%`,
-              }
-            : undefined
-        }
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={layer.src}
-          alt=""
-          width={IMG_W}
-          height={layer.h}
-          loading="lazy"
-          draggable={false}
-          className="block h-full w-full"
-        />
-      </div>
-      {parts.map((p) => (
-        <PartDot
-          key={p.id}
-          part={p}
-          layer={layer}
-          active={selected.id === p.id}
-          zoomed={zoom}
-          onClick={onDotClick}
-        />
-      ))}
-    </div>
-  );
-}
-
-/* The diagram frame: layer strips + dots + pointer parallax tilt
-   (Phase 9, desktop fine-pointer only). Owns the frame-size measurement
-   the zoom translate is computed from, and the click-to-zoom handler. */
-function DiagramFrame({
-  selected,
-  onSelect,
-  zoom,
-  onZoom,
-}: {
-  selected: Part;
-  onSelect: (part: Part) => void;
-  zoom: ZoomState;
-  onZoom: (z: ZoomState) => void;
-}) {
-  const reduce = useReducedMotion();
-  const mounted = useMounted();
-  const frameRef = useRef<HTMLDivElement>(null);
-  const [finePointer, setFinePointer] = useState(false);
-  const [frameSize, setFrameSize] = useState({ w: 0, h: 0 });
-
-  useEffect(() => {
-    setFinePointer(window.matchMedia("(pointer: fine)").matches);
-  }, []);
-
-  useEffect(() => {
-    const el = frameRef.current;
-    if (!el) return;
-    const measure = () =>
-      setFrameSize({ w: el.offsetWidth, h: el.offsetHeight });
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-
-  /* A resize invalidates the zoom translate (computed from the frame
-     size at click time) — drop back to the exploded stack. */
-  const zoomRef = useRef(zoom);
-  zoomRef.current = zoom;
-  useEffect(() => {
-    if (zoomRef.current) onZoom(null);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [frameSize.w, frameSize.h]);
-
-  /* 3D feel — subtle pointer parallax tilt, desktop only, transform
-     only, spring-smoothed. Never created under reduced motion, on
-     touch, or before hydration (mount gate, same as reveal.tsx). */
-  const tilt = mounted && !reduce && finePointer;
-  const mx = useMotionValue(0.5);
-  const my = useMotionValue(0.5);
-  const rotateX = useSpring(useTransform(my, [0, 1], [4, -4]), {
-    stiffness: 150,
-    damping: 20,
-  });
-  const rotateY = useSpring(useTransform(mx, [0, 1], [-4, 4]), {
-    stiffness: 150,
-    damping: 20,
-  });
-
-  function onPointerMove(e: React.PointerEvent<HTMLDivElement>) {
-    if (!tilt || !frameRef.current) return;
-    const r = frameRef.current.getBoundingClientRect();
-    mx.set((e.clientX - r.left) / r.width);
-    my.set((e.clientY - r.top) / r.height);
-  }
-
-  function onPointerLeave() {
-    mx.set(0.5);
-    my.set(0.5);
-  }
-
-  function onDotClick(part: Part) {
-    onSelect(part);
-    if (reduce) return;
-    if (zoom && zoom.part.id === part.id) {
-      onZoom(null);
-      return;
-    }
-    const w = frameSize.w;
-    const h = frameSize.h;
-    if (!w || !h) {
-      onZoom({ part, tx: 0, ty: 0 });
-      return;
-    }
-    /* Layers sit at their exploded positions, so the part's frame
-       position is its % position scaled to the frame. Move the part
-       55% of the way to the frame centre; the scale and tilt are
-       centred on the part itself, so it stays put under them. */
-    const partXpx = (part.x / 100) * w;
-    const partYpx = (part.y / 100) * h;
-    const tx = (w / 2 - partXpx) * 0.55;
-    const ty = (h / 2 - partYpx) * 0.55;
-    onZoom({ part, tx, ty });
-  }
-
-  return (
-    <motion.div
-      ref={frameRef}
-      onPointerMove={onPointerMove}
-      onPointerLeave={onPointerLeave}
-      style={
-        tilt
-          ? {
-              rotateX,
-              rotateY,
-              transformPerspective: 1000,
-            }
-          : undefined
-      }
-      /* Frame ground is the render's own background (#09131E) so strip
-         edges are invisible wherever a strip ends mid-frame. */
-      className="laptop-diagram-tilt relative aspect-[3/2] overflow-hidden border border-line-dark bg-[#09131E]"
-    >
-      {LAYERS.map((layer, i) => (
-        <LayerStrip
-          key={layer.id}
-          layer={layer}
-          index={i}
-          zoom={zoom}
-          selected={selected}
-          onDotClick={onDotClick}
-        />
-      ))}
-    </motion.div>
-  );
-}
-
-/* Static rendering — server HTML, no-JS, and reduced motion: the strips
-   at their exploded positions (which tile exactly to the original
-   render), all dots visible, clicks update the panel, no zoom. */
+/* Static rendering — server HTML, no-JS, and the 3D poster: the
+   strips at their exploded positions (which tile exactly to the
+   original render), all dots visible, clicks update the panel. */
 function StaticFrame({
   selected,
   onSelect,
@@ -542,7 +232,6 @@ function StaticFrame({
                 part={p}
                 layer={layer}
                 active={selected.id === p.id}
-                zoomed={null}
                 onClick={onSelect}
               />
             ))}
@@ -553,18 +242,274 @@ function StaticFrame({
   );
 }
 
-function DiagramSection({
+/* The diagram frame: the 3D scene, lazy-imported so the page renders
+   first (the strip-based exploded stack is the poster until the
+   scene is ready). The import runs in an effect, so the server HTML
+   is the static stack — no-JS keeps it. If the import fails, the
+   poster stays; if WebGL or a model fails, the scene falls back to
+   the poster itself. */
+function DiagramFrame({
+  progress,
+  raw,
   selected,
   onSelect,
   zoom,
   onZoom,
-  interactive,
+  staticExploded = false,
 }: {
+  progress: MotionValue<number>;
+  raw: MotionValue<number>;
   selected: Part;
   onSelect: (part: Part) => void;
   zoom: ZoomState;
   onZoom: (z: ZoomState) => void;
-  interactive: boolean;
+  staticExploded?: boolean;
+}) {
+  const [Mod, setMod] = useState<ComponentType<Laptop3DProps> | null>(null);
+  useEffect(() => {
+    let live = true;
+    import("./laptop-3d")
+      .then((m) => {
+        if (live) setMod(() => m.default);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  const poster = <StaticFrame selected={selected} onSelect={onSelect} />;
+  if (!Mod) return poster;
+  return (
+    <Mod
+      progress={progress}
+      raw={raw}
+      selected={selected}
+      onSelect={onSelect}
+      zoom={zoom}
+      onZoom={onZoom}
+      fallback={poster}
+      staticExploded={staticExploded}
+    />
+  );
+}
+
+function NoteAndNoJs() {
+  return (
+    <>
+      <p className="mt-5 text-sm leading-5 text-muted">
+        Software, data recovery and diagnostics don&rsquo;t sit on the
+        diagram — they&rsquo;re in the repair list above.
+      </p>
+
+      {/* No-JS fallback: the server HTML already shows the exploded
+          stack and the Screen panel; this list makes every part
+          reachable without JavaScript (hotspot buttons do nothing
+          with JS off). */}
+      <noscript>
+        <div className="mt-6 border border-line bg-card p-6">
+          <p className="mb-3 text-base font-medium text-text">
+            Every part we repair:
+          </p>
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {PARTS.map((p) => (
+              <li key={p.id}>
+                <a
+                  href={WA}
+                  className="inline-flex min-h-11 items-center text-base font-medium text-accent-text"
+                >
+                  {p.num}. {p.title} →
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </noscript>
+    </>
+  );
+}
+
+type SectionProps = {
+  selected: Part;
+  onSelect: (part: Part) => void;
+  zoom: ZoomState;
+  onZoom: (z: ZoomState) => void;
+};
+
+/* Desktop (≥768px): heading + grid pin together for the scrub
+   (the Phase 6 wipe pattern). The scrub runs over 2.5vh of scrolling
+   and the wrapper is 0.3vh taller, so the fully-open stack holds,
+   pinned, after progress reaches 1.0. */
+function DesktopScrub({ selected, onSelect, zoom, onZoom }: SectionProps) {
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const stickyRef = useRef<HTMLDivElement>(null);
+  const [wrapperHeight, setWrapperHeight] = useState<number | null>(null);
+  const { rangeRef, progress, raw } = useMeasuredProgress();
+
+  useEffect(() => {
+    const wrapper = wrapperRef.current;
+    const sticky = stickyRef.current;
+    if (!wrapper || !sticky) return;
+    const measure = () => {
+      const vh = window.innerHeight;
+      setWrapperHeight(sticky.offsetHeight + (SCRUB_VH + HOLD_VH) * vh);
+      const top = documentTop(wrapper);
+      applyRange(rangeRef, raw, top - 76, top + SCRUB_VH * vh - 76);
+      wrapper.dataset.scrubStart = String(top - 76);
+      wrapper.dataset.scrubEnd = String(top + SCRUB_VH * vh - 76);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(sticky);
+    window.addEventListener("resize", measure);
+    /* The wrapper's documentTop shifts as images/fonts above the
+       section finish loading (the mount-time measure raced them and
+       came out 540px early on a cold load, so the wipe started
+       before the frame had pinned). Re-measure whenever any
+       resource loads — capture phase, since load does not bubble —
+       and on window load, so the range is re-taken once the layout
+       above is stable. Repeated measures are cheap: setWrapperHeight
+       with the same value bails out and motion values do not notify
+       on an unchanged value. */
+    window.addEventListener("load", measure);
+    document.addEventListener("load", measure, true);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", measure);
+      window.removeEventListener("load", measure);
+      document.removeEventListener("load", measure, true);
+    };
+  }, [rangeRef, raw]);
+
+  return (
+    <section
+      id="laptop-diagram"
+      className="scroll-mt-[72px] pb-12 pt-24 lg:scroll-mt-[88px] lg:pb-[72px] lg:pt-[120px]"
+    >
+      <div className="mx-auto w-[min(100%-48px,1200px)] lg:w-[min(100%-240px,1200px)]">
+        <div
+          ref={wrapperRef}
+          style={wrapperHeight ? { height: wrapperHeight } : undefined}
+          className="relative"
+        >
+          <div
+            ref={stickyRef}
+            className={wrapperHeight ? "sticky top-[76px]" : undefined}
+          >
+            <DiagramHeading />
+            <div className="grid items-start gap-6 lg:grid-cols-[1.5fr_1fr] lg:gap-8">
+              <Reveal>
+                <DiagramFrame
+                  progress={progress}
+                  raw={raw}
+                  selected={selected}
+                  onSelect={onSelect}
+                  zoom={zoom}
+                  onZoom={onZoom}
+                />
+              </Reveal>
+              <DetailPanel
+                selected={selected}
+                zoomed={zoom}
+                onCloseZoom={() => onZoom(null)}
+              />
+            </div>
+          </div>
+        </div>
+        <NoteAndNoJs />
+      </div>
+    </section>
+  );
+}
+
+/* Mobile (<768px): heading scrolls in, then the frame alone pins
+   (sticky, never a trap — the wipe pattern) for the scrub; the
+   detail panel follows in normal flow below the wrapper. */
+function MobileScrub({ selected, onSelect, zoom, onZoom }: SectionProps) {
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const stickyRef = useRef<HTMLDivElement>(null);
+  const { rangeRef, progress, raw } = useMeasuredProgress();
+
+  useEffect(() => {
+    const wrapper = wrapperRef.current;
+    const sticky = stickyRef.current;
+    if (!wrapper || !sticky) return;
+    const measure = () => {
+      const vh = window.innerHeight;
+      const top = documentTop(wrapper);
+      applyRange(
+        rangeRef,
+        raw,
+        top - 76,
+        top + SCRUB_VH * vh - 76 - sticky.offsetHeight
+      );
+      wrapper.dataset.scrubStart = String(top - 76);
+      wrapper.dataset.scrubEnd = String(
+        top + SCRUB_VH * vh - 76 - sticky.offsetHeight
+      );
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(sticky);
+    window.addEventListener("resize", measure);
+    /* Same re-measure-on-load as DesktopScrub: the wrapper's
+       documentTop shifts as images above finish loading. */
+    window.addEventListener("load", measure);
+    document.addEventListener("load", measure, true);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", measure);
+      window.removeEventListener("load", measure);
+      document.removeEventListener("load", measure, true);
+    };
+  }, [rangeRef, raw]);
+
+  return (
+    <section
+      id="laptop-diagram"
+      className="scroll-mt-[72px] pb-12 pt-24 lg:scroll-mt-[88px] lg:pb-[72px] lg:pt-[120px]"
+    >
+      <div className="mx-auto w-[min(100%-48px,1200px)] lg:w-[min(100%-240px,1200px)]">
+        <DiagramHeading />
+        <div
+          ref={wrapperRef}
+          className="relative"
+          style={{ height: `${(SCRUB_VH + HOLD_VH) * 100}vh` }}
+        >
+          <div ref={stickyRef} className="sticky top-[76px]">
+            <Reveal>
+              <DiagramFrame
+                progress={progress}
+                raw={raw}
+                selected={selected}
+                onSelect={onSelect}
+                zoom={zoom}
+                onZoom={onZoom}
+              />
+            </Reveal>
+          </div>
+        </div>
+        <div className="mt-6">
+          <DetailPanel
+            selected={selected}
+            zoomed={zoom}
+            onCloseZoom={() => onZoom(null)}
+          />
+        </div>
+        <NoteAndNoJs />
+      </div>
+    </section>
+  );
+}
+
+/* Static section — server HTML and no-JS: the fully exploded stack,
+   all dots visible, no scrub, no zoom. */
+function StaticSection({
+  selected,
+  onSelect,
+}: {
+  selected: Part;
+  onSelect: (part: Part) => void;
 }) {
   return (
     <section
@@ -575,51 +520,52 @@ function DiagramSection({
         <DiagramHeading />
         <div className="grid items-start gap-6 lg:grid-cols-[1.5fr_1fr] lg:gap-8">
           <Reveal>
-            {interactive ? (
-              <DiagramFrame
-                selected={selected}
-                onSelect={onSelect}
-                zoom={zoom}
-                onZoom={onZoom}
-              />
-            ) : (
-              <StaticFrame selected={selected} onSelect={onSelect} />
-            )}
+            <StaticFrame selected={selected} onSelect={onSelect} />
           </Reveal>
           <DetailPanel
             selected={selected}
-            zoomed={interactive ? zoom : null}
+            zoomed={null}
+            onCloseZoom={() => {}}
+          />
+        </div>
+        <NoteAndNoJs />
+      </div>
+    </section>
+  );
+}
+
+/* Reduced-motion section: the exploded 3D state, statically (no
+   scrub). Clicking a part still selects it and zooms the camera —
+   instantly, with no animation. */
+function Static3DSection({ selected, onSelect, zoom, onZoom }: SectionProps) {
+  const progress = useMotionValue(1);
+  const raw = useMotionValue(0);
+  return (
+    <section
+      id="laptop-diagram"
+      className="scroll-mt-[72px] pb-12 pt-24 lg:scroll-mt-[88px] lg:pb-[72px] lg:pt-[120px]"
+    >
+      <div className="mx-auto w-[min(100%-48px,1200px)] lg:w-[min(100%-240px,1200px)]">
+        <DiagramHeading />
+        <div className="grid items-start gap-6 lg:grid-cols-[1.5fr_1fr] lg:gap-8">
+          <Reveal>
+            <DiagramFrame
+              progress={progress}
+              raw={raw}
+              selected={selected}
+              onSelect={onSelect}
+              zoom={zoom}
+              onZoom={onZoom}
+              staticExploded
+            />
+          </Reveal>
+          <DetailPanel
+            selected={selected}
+            zoomed={zoom}
             onCloseZoom={() => onZoom(null)}
           />
         </div>
-        <p className="mt-5 text-sm leading-5 text-muted">
-          Software, data recovery and diagnostics don&rsquo;t sit on the
-          diagram — they&rsquo;re in the repair list above.
-        </p>
-
-        {/* No-JS fallback: the server HTML already shows the exploded
-            stack and the Screen panel; this list makes every part
-            reachable without JavaScript (hotspot buttons do nothing
-            with JS off). */}
-        <noscript>
-          <div className="mt-6 border border-line bg-card p-6">
-            <p className="mb-3 text-base font-medium text-text">
-              Every part we repair:
-            </p>
-            <ul className="grid gap-2 sm:grid-cols-2">
-              {PARTS.map((p) => (
-                <li key={p.id}>
-                  <a
-                    href={WA}
-                    className="inline-flex min-h-11 items-center text-base font-medium text-accent-text"
-                  >
-                    {p.num}. {p.title} →
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </noscript>
+        <NoteAndNoJs />
       </div>
     </section>
   );
@@ -630,24 +576,31 @@ export default function LaptopDiagram() {
   const [zoom, setZoom] = useState<ZoomState>(null);
   const mounted = useMounted();
   const reduce = useReducedMotion();
+  const isDesktop = useMediaQuery("(min-width: 768px)");
 
-  /* Reduced motion never zooms; clear a stale zoom if the preference
-     changes while one is active. */
-  useEffect(() => {
-    if (reduce) setZoom(null);
-  }, [reduce]);
-
-  /* Server HTML, no-JS and reduced motion all render the static
-     exploded stack; the interactive frame (click-to-zoom + pointer
-     tilt) only mounts when JS is running and motion is allowed. */
-  const interactive = mounted && !reduce;
-  return (
-    <DiagramSection
-      selected={selected}
-      onSelect={setSelected}
-      zoom={zoom}
-      onZoom={setZoom}
-      interactive={interactive}
-    />
-  );
+  /* Server HTML and no-JS render the static exploded stack; reduced
+     motion renders the exploded 3D state statically; the scrub only
+     mounts when JS is running and motion is allowed (the
+     Before/After wipe pattern). */
+  if (!mounted) {
+    return <StaticSection selected={selected} onSelect={setSelected} />;
+  }
+  if (reduce) {
+    return (
+      <Static3DSection
+        selected={selected}
+        onSelect={setSelected}
+        zoom={zoom}
+        onZoom={setZoom}
+      />
+    );
+  }
+  const props: SectionProps = {
+    selected,
+    onSelect: setSelected,
+    zoom,
+    onZoom: setZoom,
+  };
+  if (isDesktop) return <DesktopScrub {...props} />;
+  return <MobileScrub {...props} />;
 }
