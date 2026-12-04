@@ -678,8 +678,7 @@ export default function Home() {
               </div>
             </div>
             <p className="mt-10 border-t border-line-dark pt-5 text-[13px] leading-5 text-muted-dark">
-              Tech Dealz · 2026 · Portfolio showcase — visit the shop for repair and accessories.
-              3D laptop models by vinish.dev, CC BY 4.0.
+              Tech Dealz · 2026 — visit the shop for repair and accessories.
             </p>
           </div>
         </Reveal>

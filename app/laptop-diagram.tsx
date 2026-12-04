@@ -279,18 +279,37 @@ function DiagramFrame({
   }, []);
 
   const poster = <StaticFrame selected={selected} onSelect={onSelect} />;
-  if (!Mod) return poster;
+  if (!Mod)
+    return (
+      <>
+        {poster}
+        <ModelCredit />
+      </>
+    );
   return (
-    <Mod
-      progress={progress}
-      raw={raw}
-      selected={selected}
-      onSelect={onSelect}
-      zoom={zoom}
-      onZoom={onZoom}
-      fallback={poster}
-      staticExploded={staticExploded}
-    />
+    <>
+      <Mod
+        progress={progress}
+        raw={raw}
+        selected={selected}
+        onSelect={onSelect}
+        zoom={zoom}
+        onZoom={onZoom}
+        fallback={poster}
+        staticExploded={staticExploded}
+      />
+      <ModelCredit />
+    </>
+  );
+}
+
+/* CC BY 4.0 attribution for the 3D laptop models (Vinish.dev) — kept
+   with the diagram it credits, directly beneath the frame. */
+function ModelCredit() {
+  return (
+    <p className="mt-3 text-[13px] leading-5 text-muted">
+      3D laptop models by vinish.dev, CC BY 4.0
+    </p>
   );
 }
 
@@ -519,9 +538,12 @@ function StaticSection({
       <div className="mx-auto w-[min(100%-48px,1200px)] lg:w-[min(100%-240px,1200px)]">
         <DiagramHeading />
         <div className="grid items-start gap-6 lg:grid-cols-[1.5fr_1fr] lg:gap-8">
-          <Reveal>
-            <StaticFrame selected={selected} onSelect={onSelect} />
-          </Reveal>
+          <div>
+            <Reveal>
+              <StaticFrame selected={selected} onSelect={onSelect} />
+            </Reveal>
+            <ModelCredit />
+          </div>
           <DetailPanel
             selected={selected}
             zoomed={null}
