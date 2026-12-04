@@ -680,6 +680,9 @@ export default function Home() {
             <p className="mt-10 border-t border-line-dark pt-5 text-[13px] leading-5 text-muted-dark">
               Tech Dealz · 2026 — visit the shop for repair and accessories.
             </p>
+            <p className="mt-3 font-pathway text-[13px] font-semibold leading-5 text-accent">
+              Designed by Hanzla Ahmad
+            </p>
           </div>
         </Reveal>
       </footer>

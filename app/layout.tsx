@@ -1,11 +1,20 @@
 import type { Metadata, Viewport } from "next";
-import { Albert_Sans } from "next/font/google";
+import { Albert_Sans, Pathway_Extreme } from "next/font/google";
 import "./globals.css";
 
 const albert = Albert_Sans({
   subsets: ["latin"],
   weight: ["400", "500"],
   variable: "--font-albert",
+  display: "swap",
+});
+
+// Site owner's own brand font — used ONLY for his "Designed by" credit
+// in the footer, never for any client-site text (theme-spec: Albert Sans only).
+const pathway = Pathway_Extreme({
+  subsets: ["latin"],
+  weight: ["600"],
+  variable: "--font-pathway-extreme",
   display: "swap",
 });
 
@@ -36,7 +45,7 @@ export default function RootLayout({
       lang="en"
       data-type="place"
       data-radius="soft"
-      className={`${albert.variable} h-full scroll-smooth`}
+      className={`${albert.variable} ${pathway.variable} h-full scroll-smooth`}
     >
       <head>
         {/* Marks JS as running before paint (motion-spec §7.1 option a):
