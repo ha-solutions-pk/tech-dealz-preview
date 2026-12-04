@@ -214,6 +214,29 @@ summary:focus-visible {
   animation: pop-in 0.6s 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* Reviews marquee (Phase 8): continuous auto-scroll, transform only.
+   The track holds the card set twice and translates -50% for a
+   seamless loop. Pauses on hover, on focus-within, and on touch
+   (the .is-paused class, toggled by reviews-slider.tsx). Under
+   prefers-reduced-motion (below) the animation is removed and the
+   track becomes a static centred grid showing each card once. */
+@keyframes reviews-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.reviews-track {
+  animation: reviews-marquee 36s linear infinite;
+}
+.reviews-marquee:hover .reviews-track,
+.reviews-marquee:focus-within .reviews-track,
+.reviews-track.is-paused {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -250,6 +273,17 @@ summary:focus-visible {
   }
   .acc-parallax img {
     transform: none !important;
+  }
+  /* Phase 8 — reviews marquee: static centred grid, each card once
+     (the aria-hidden duplicate is hidden). No motion is computed. */
+  .reviews-track {
+    animation: none !important;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 100%;
+  }
+  .reviews-track [aria-hidden="true"] {
+    display: none;
   }
   *,
   *::before,

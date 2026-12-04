@@ -2,6 +2,7 @@ import Faq from "./faq";
 import Reveal from "./reveal";
 import BeforeAfter from "./before-after";
 import CountUp from "./count-up";
+import ReviewsSlider from "./reviews-slider";
 import Hero from "./hero";
 import HowLine from "./how-line";
 import ParallaxFigure from "./parallax-figure";
@@ -13,6 +14,11 @@ const TEL = "tel:+923324440702";
 const PHONE = "0332 4440702";
 const MAP =
   "https://www.google.com/maps/search/?api=1&query=C797%2BJX+Lahore";
+/* Phase 8 — Google Maps embed, plus code C797+JX Lahore, no API key.
+   The shop has NO Google Maps listing of its own — this embed shows
+   the plus-code location, not a claimed listing. */
+const MAP_EMBED =
+  "https://www.google.com/maps?q=C797%2BJX+Lahore&output=embed";
 const MYKARIGAR = "https://www.mykarigar.pk/vendor/tech-dealz";
 const IG_MAIN = "https://www.instagram.com/techdealz24k/";
 const IG_SECOND = "https://www.instagram.com/techdealzpk/";
@@ -491,6 +497,13 @@ export default function Home() {
               </a>
             </div>
           </Reveal>
+          {/* Phase 8 — auto-scrolling slider of verified review content
+              only (see app/reviews.ts). No invented quotes or names. */}
+          <Reveal>
+            <div className="mt-8 lg:mt-12">
+              <ReviewsSlider />
+            </div>
+          </Reveal>
         </section>
 
         {/* ---------- FAQ ---------- */}
@@ -578,6 +591,19 @@ export default function Home() {
                     @techdealzpk
                   </a>
                 </div>
+              </div>
+              {/* Phase 8 — embedded map of the plus-code location
+                  (C797+JX Lahore). Lazy-loaded; the shop has no Google
+                  Maps listing of its own. */}
+              <div className="mt-6 border border-line-dark lg:col-span-2 lg:mt-0">
+                <iframe
+                  src={MAP_EMBED}
+                  title="Map showing Tech Dealz in Rehmat Market, Wapda Town, Lahore"
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  allowFullScreen
+                  className="block h-[280px] w-full lg:h-[400px]"
+                />
               </div>
             </div>
           </Reveal>
