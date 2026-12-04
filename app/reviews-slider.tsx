@@ -18,14 +18,15 @@ import { REVIEW_CARDS, type ReviewCard } from "./reviews";
  * the reduced-motion fallback still applies.
  *
  * Cards show only verified content (see reviews.ts): the aggregate
- * rating, MyKarigar's own published note, and a link card. No invented
+ * rating, four verbatim Google quotes read by the live-browser check,
+ * MyKarigar's own published note, and a link card. No invented
  * quotes, names, or testimonials. */
 
-function Stars() {
+function Stars({ label = "Rated 4.9 out of 5 stars" }: { label?: string }) {
   return (
     <div
       className="text-[22px] leading-none tracking-[3px] text-star"
-      aria-label="Rated 4.9 out of 5 stars"
+      aria-label={label}
     >
       ★★★★★
     </div>
@@ -33,6 +34,22 @@ function Stars() {
 }
 
 function ReviewCardView({ card }: { card: ReviewCard }) {
+  if (card.kind === "quote") {
+    return (
+      <article className="flex h-full flex-col border border-line bg-card p-6">
+        <Stars label="Rated 5 out of 5 stars" />
+        <blockquote className="mt-3 flex-1 text-base leading-[26px] text-text">
+          &ldquo;{card.quote}&rdquo;
+        </blockquote>
+        <p className="mt-3 text-base font-medium leading-6 text-text">
+          {card.name}
+        </p>
+        <p className="mt-1 text-sm leading-5 text-muted">
+          {card.source} review
+        </p>
+      </article>
+    );
+  }
   if (card.kind === "aggregate") {
     return (
       <article className="flex h-full flex-col border border-line bg-card p-6">
