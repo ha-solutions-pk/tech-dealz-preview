@@ -39,7 +39,7 @@ export default function WhyWords() {
     )
   );
 
-  const className = "mb-4 max-w-[640px] text-base leading-[26px] text-muted";
+  const className = "mb-4 max-w-[640px] text-base leading-[26px] text-text";
 
   if (!mounted || reduce) {
     return <p className={className}>{TEXT}</p>;

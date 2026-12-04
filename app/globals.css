@@ -1,26 +1,27 @@
 @import "tailwindcss";
 
+/* Tech Dealz — Phase 7 theme (theme-spec.md §2).
+   Client's own ink/teal via the brand route. One flat accent family,
+   warm paper ground, square corners, Albert Sans 400/500 only. */
 @theme {
   --color-ink: #0b1220;
-  --color-ink-2: #141e2e;
-  --color-paper: #ffffff;
-  --color-bg: #f4f6f8;
-  --color-line: #e3e8ee;
+  --color-ink-2: #111a2c;
+  --color-paper: #fbfaf7;
+  --color-card: #ffffff;
+  --color-line: #e3ded3;
+  --color-line-dark: #243247;
   --color-text: #131a26;
-  --color-muted: #5a6575;
+  --color-muted: #55606e;
   --color-muted-dark: #9aa7b8;
   --color-accent: #00b39a;
-  --color-accent-dark: #00897a;
-  --color-accent-soft: #e6f7f3;
+  --color-accent-text: #00796b;
   --color-whatsapp: #25d366;
   --color-wa-text: #062b1d;
   --color-wa-hover: #1fb457;
   --color-star: #ffb020;
-  --color-focus: #00b39a;
-  --color-card-border: #1e2a3d;
+  --color-focus: #00796b;
 
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-    "Helvetica Neue", Arial, sans-serif;
+  --font-sans: var(--font-albert), system-ui, sans-serif;
 }
 
 html {
@@ -32,8 +33,8 @@ body {
 }
 
 ::selection {
-  background: var(--color-accent-soft);
-  color: var(--color-text);
+  background: var(--color-accent-text);
+  color: #ffffff;
 }
 
 a,
@@ -49,17 +50,59 @@ summary:focus-visible {
   outline-offset: 2px;
 }
 
-/* Hero dot grid (spec §4.2) */
-.hero-bg {
-  background-color: var(--color-ink);
-  background-image: radial-gradient(
-    rgba(255, 255, 255, 0.06) 1px,
-    transparent 1px
-  );
-  background-size: 24px 24px;
+/* Skip link (theme-spec §8): first child of <body>, visible on first
+   Tab, over the logo, never pushing layout. */
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 50;
+  padding: 12px 16px;
+  border-radius: 2px;
+  background: var(--color-ink);
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.skip-link:focus {
+  top: 12px;
 }
 
-/* FAQ accordion animation (spec §6: 200ms ease) */
+/* Type moment — Visit us address, set large (theme-spec §9.10/§10.10).
+   Plain text; the link draws its underline on hover. */
+.type-moment {
+  margin-bottom: 32px;
+  font-size: clamp(40px, 6vw, 88px);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  color: var(--color-text);
+}
+.type-moment a {
+  color: inherit;
+  text-decoration: none;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 2px;
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  transition: background-size 0.15s ease;
+}
+.type-moment a:hover {
+  background-size: 100% 2px;
+}
+@media (min-width: 1024px) {
+  .type-moment {
+    margin-bottom: 48px;
+  }
+}
+
+/* FAQ accordion animation (200ms ease). A closed answer's content is
+   visibility:hidden (flipping after the collapse, so the open/close
+   motion is unchanged) so its laid-out text box cannot overlap the
+   next card. The hidden state lives ONLY under .js (set by the inline
+   script in layout.tsx before paint): with scripts off there is no
+   .js class, so the answers are never visibility-hidden without JS. */
 .faq-answer {
   display: grid;
   grid-template-rows: 0fr;
@@ -71,8 +114,16 @@ summary:focus-visible {
 .faq-answer > div {
   overflow: hidden;
 }
+.js .faq-answer > div {
+  visibility: hidden;
+  transition: visibility 0s linear 200ms;
+}
+.js .faq-answer[data-open="true"] > div {
+  visibility: visible;
+  transition-delay: 0s;
+}
 
-/* ---------- v2 motion: bold, transform/opacity only, mobile-fast ---------- */
+/* ---------- motion: transform/opacity only, mobile-fast ---------- */
 @keyframes hero-rise {
   from {
     opacity: 0;
@@ -81,24 +132,6 @@ summary:focus-visible {
   to {
     opacity: 1;
     transform: translateY(0);
-  }
-}
-@keyframes hero-glow {
-  0%,
-  100% {
-    opacity: 0.1;
-  }
-  50% {
-    opacity: 0.24;
-  }
-}
-@keyframes float-soft {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-6px);
   }
 }
 @keyframes pop-in {
@@ -123,33 +156,7 @@ summary:focus-visible {
 .d5 { animation-delay: 0.45s; }
 .d6 { animation-delay: 0.55s; }
 
-/* H1 accent underline draws in on load */
-.h1-underline {
-  background-image: linear-gradient(var(--color-accent), var(--color-accent));
-  background-repeat: no-repeat;
-  background-position: 0 100%;
-  background-size: 100% 4px;
-  animation: underline-draw 0.8s 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
-  padding-bottom: 2px;
-}
-@keyframes underline-draw {
-  from {
-    background-size: 0% 4px;
-  }
-  to {
-    background-size: 100% 4px;
-  }
-}
-
-/* Hero glow + illustration float */
-.hero-glow {
-  animation: hero-glow 5s ease-in-out infinite;
-}
-.hero-img {
-  animation: float-soft 6s ease-in-out infinite;
-}
-
-/* Scroll reveals are now driven by app/reveal.tsx (motion whileInView).
+/* Scroll reveals are driven by app/reveal.tsx (motion whileInView).
    The hidden state lives only in JS after hydration, so server-rendered
    HTML is fully visible with JS disabled (motion spec §7.1). No .reveal
    CSS rule remains — nothing hides content without JS. */
@@ -159,26 +166,23 @@ summary:focus-visible {
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
 }
 
-/* Card hover: lift + accent border + icon wiggle */
+/* Card hover (theme-spec §7): lift 2px, border turns accent-text,
+   shadow 0 12px 24px rgba(11,18,32,.08); 180ms in, 120ms out.
+   Only cards containing a link carry .card-lift — cards without a link
+   (pillars, steps) do not lift. No icon rotation, no scale, no wiggle. */
 .card-lift {
   transition:
-    transform 0.25s ease,
-    box-shadow 0.25s ease,
-    border-color 0.25s ease;
+    transform 0.18s ease,
+    box-shadow 0.18s ease,
+    border-color 0.18s ease;
 }
 .card-lift:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 14px 28px rgba(11, 18, 32, 0.12);
-  border-color: var(--color-accent);
-}
-.icon-tile img {
-  transition: transform 0.25s ease;
-}
-.card-lift:hover .icon-tile img {
-  transform: rotate(-8deg) scale(1.12);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px rgba(11, 18, 32, 0.08);
+  border-color: var(--color-accent-text);
 }
 
-/* Buttons: step on hover, press on click */
+/* Buttons: step −1px on hover, press sink 1px + scale 0.985 (theme-spec §6) */
 .btn-anim {
   transition:
     transform 0.15s ease,
@@ -189,16 +193,17 @@ summary:focus-visible {
   transform: translateY(-1px);
 }
 .btn-anim:active {
-  transform: translateY(0) scale(0.97);
+  transform: translateY(1px) scale(0.985);
+  transition-duration: 90ms;
 }
 
-/* Text links: underline draws on hover */
+/* Text links: underline draws left-to-right, 150ms in / 120ms out */
 .link-draw {
   background-image: linear-gradient(currentColor, currentColor);
   background-size: 0% 2px;
   background-repeat: no-repeat;
   background-position: 0 100%;
-  transition: background-size 0.3s ease;
+  transition: background-size 0.15s ease;
 }
 .link-draw:hover {
   background-size: 100% 2px;
@@ -217,16 +222,16 @@ summary:focus-visible {
     transition: none;
   }
   .enter,
-  .hero-img,
-  .hero-glow,
-  .h1-underline,
   .stars-pop {
     animation: none !important;
   }
-  /* Motion spec §7.2 — new scrubbed elements, second line of defence
+  /* Motion spec §7.2 — scrubbed elements, second line of defence
      (useReducedMotion() is the first: pins/wipes are never created). */
   .scroll-progress {
     display: none;
+  }
+  .phone-action-bar {
+    display: none !important;
   }
   .ba-wipe-after {
     clip-path: inset(0) !important;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   motion,
   useMotionValueEvent,
@@ -10,7 +10,7 @@ import {
 } from "motion/react";
 import { useMounted } from "./motion-helpers";
 
-/* Global chrome (motion spec §4.0/§4.1). */
+/* Global chrome (motion spec §4.0/§4.1; theme-spec §8). */
 
 const WA = "https://wa.me/923324440702";
 const TEL = "tel:+923324440702";
@@ -42,9 +42,11 @@ export function ScrollProgress() {
   );
 }
 
-/** §4.1 — slim sticky header. After scrollY > 8 a subtle box-shadow is
- *  toggled via a class (useMotionValueEvent — no re-render per scroll
- *  event beyond the one toggle). No shrink, no hide-on-scroll. */
+/** §4.1 — slim sticky header, 56px mobile / 72px desktop, ink ground,
+ *  hairline from first paint. Wordmark left, nav words centred,
+ *  Call (desktop only) + WhatsApp right. After scrollY > 8 a subtle
+ *  box-shadow is toggled via a class (useMotionValueEvent — no re-render
+ *  per scroll event beyond the one toggle). No shrink, no hide-on-scroll. */
 export function SiteHeader() {
   const { scrollY } = useScroll();
   const [shadow, setShadow] = useState(false);
@@ -52,14 +54,14 @@ export function SiteHeader() {
 
   return (
     <header
-      className={`sticky top-0 z-10 border-b border-card-border bg-ink${
+      className={`sticky top-0 z-10 border-b border-line-dark bg-ink${
         shadow ? " header-scrolled" : ""
       }`}
     >
-      <div className="mx-auto flex h-[60px] max-w-[1120px] items-center justify-between px-5 lg:h-[68px] lg:px-8">
+      <div className="mx-auto flex h-14 w-[min(100%-48px,1200px)] lg:w-[min(100%-240px,1200px)] items-center justify-between lg:h-[72px]">
         <a
           href="#home"
-          className="text-xl font-extrabold tracking-[-0.02em] text-white"
+          className="text-[20px] font-medium leading-7 text-white"
         >
           Tech <span className="text-accent">Dealz</span>
         </a>
@@ -68,7 +70,7 @@ export function SiteHeader() {
             <a
               key={n.href}
               href={n.href}
-              className="text-[15px] text-muted-dark transition-colors hover:text-white"
+              className="link-draw text-[15px] font-medium text-muted-dark transition-colors hover:text-white"
             >
               {n.label}
             </a>
@@ -77,18 +79,96 @@ export function SiteHeader() {
         <div className="flex items-center gap-3">
           <a
             href={TEL}
-            className="btn-anim hidden min-h-11 items-center justify-center rounded-xl border border-white/40 px-4 text-[15px] font-bold text-white lg:inline-flex"
+            className="btn-anim hidden min-h-12 items-center justify-center rounded-[2px] border border-white/40 px-4 text-[15px] font-medium text-white lg:inline-flex"
           >
             Call
           </a>
           <a
             href={WA}
-            className="btn-anim inline-flex min-h-11 items-center justify-center rounded-xl bg-whatsapp px-4 text-[15px] font-bold text-wa-text transition-colors hover:bg-wa-hover"
+            className="btn-anim inline-flex min-h-12 items-center justify-center rounded-[2px] bg-whatsapp px-4 text-[15px] font-medium text-wa-text transition-colors hover:bg-wa-hover"
           >
             WhatsApp
           </a>
         </div>
       </div>
     </header>
+  );
+}
+
+/** Theme-spec §8 — phone action bar, mobile only (<640px), fixed to the
+ *  foot: WhatsApp (primary) + Call (secondary), each 48px tall, paper
+ *  ground with a 1px top hairline, z-20. Shown only once the hero's CTAs
+ *  have scrolled off the top, hidden again while the Visit-us buttons
+ *  are on screen (IntersectionObserver on the hero CTA row and the
+ *  Visit card). Without JS the bar is absent (mounted gate); under
+ *  reduced motion it is hidden by CSS. While shown, bottom padding
+ *  equal to the bar height + safe-area is added to the page so it never
+ *  covers the footer legal line. Desktop: no bar. */
+export function PhoneActionBar() {
+  const reduce = useReducedMotion();
+  const mounted = useMounted();
+  const [show, setShow] = useState(false);
+
+  useEffect(() => {
+    if (!mounted || reduce) return;
+    const heroCtas = document.getElementById("hero-ctas");
+    const visitCard = document.getElementById("visit-card");
+    if (!heroCtas || !visitCard) return;
+    let heroVisible = true;
+    let visitVisible = false;
+    const update = () => setShow(!heroVisible && !visitVisible);
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.target === heroCtas) heroVisible = entry.isIntersecting;
+          if (entry.target === visitCard) visitVisible = entry.isIntersecting;
+        }
+        update();
+      },
+      { threshold: 0 }
+    );
+    io.observe(heroCtas);
+    io.observe(visitCard);
+    return () => io.disconnect();
+  }, [mounted, reduce]);
+
+  /* Bottom padding only while the bar is shown (and only on mobile,
+     where the bar itself renders). */
+  useEffect(() => {
+    if (!show || !mounted) return;
+    if (!window.matchMedia("(max-width: 639px)").matches) return;
+    document.body.style.paddingBottom =
+      "calc(72px + env(safe-area-inset-bottom))";
+    return () => {
+      document.body.style.paddingBottom = "";
+    };
+  }, [show, mounted]);
+
+  if (!mounted || reduce) return null;
+  return (
+    <div
+      className={`phone-action-bar fixed inset-x-0 bottom-0 z-20 border-t border-line bg-paper px-6 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3 sm:hidden ${
+        show ? "" : "pointer-events-none translate-y-full"
+      }`}
+      style={{ transition: "transform 0.2s ease" }}
+      aria-hidden={!show}
+    >
+      <div className="flex gap-3">
+        <a
+          href={WA}
+          tabIndex={show ? 0 : -1}
+          className="btn-anim inline-flex min-h-12 flex-1 items-center justify-center whitespace-nowrap rounded-[2px] bg-whatsapp px-4 text-base font-medium text-wa-text transition-colors hover:bg-wa-hover"
+        >
+          WhatsApp
+        </a>
+        <a
+          href={TEL}
+          tabIndex={show ? 0 : -1}
+          className="btn-anim inline-flex min-h-12 flex-1 items-center justify-center whitespace-nowrap rounded-[2px] border border-text px-4 text-base font-medium text-text"
+        >
+          Call
+        </a>
+      </div>
+    </div>
   );
 }

@@ -53,17 +53,17 @@ export default function Faq() {
             mobileDelay={i * 50}
             className="mb-3"
           >
-            <div className="rounded-xl border border-line bg-paper">
+            <div className="border border-line bg-card">
               <button
                 type="button"
                 aria-expanded={isOpen}
                 onClick={() => setOpen(isOpen ? null : i)}
-                className="flex min-h-14 w-full cursor-pointer items-center justify-between gap-4 px-5 text-left text-base font-bold text-text"
+                className="flex min-h-14 w-full cursor-pointer items-center justify-between gap-4 px-5 text-left text-base font-medium text-text"
               >
                 <span>{item.q}</span>
                 <span
                   aria-hidden="true"
-                  className={`shrink-0 text-xl leading-none text-accent transition-transform duration-200 ${
+                  className={`shrink-0 text-xl leading-none text-accent-text transition-transform duration-200 ${
                     isOpen ? "rotate-180" : ""
                   }`}
                 >
@@ -72,7 +72,7 @@ export default function Faq() {
               </button>
               <div className="faq-answer" data-open={isOpen}>
                 <div>
-                  <p className="px-5 pb-[18px] text-[15px] leading-[26px] text-muted">
+                  <p className="px-5 pb-[18px] text-base leading-[26px] text-text">
                     {item.a}
                   </p>
                 </div>

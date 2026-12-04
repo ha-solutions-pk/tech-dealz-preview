@@ -6,7 +6,7 @@ import Hero from "./hero";
 import HowLine from "./how-line";
 import ParallaxFigure from "./parallax-figure";
 import WhyWords from "./why-words";
-import { ScrollProgress, SiteHeader } from "./chrome";
+import { PhoneActionBar, ScrollProgress, SiteHeader } from "./chrome";
 
 const WA = "https://wa.me/923324440702";
 const TEL = "tel:+923324440702";
@@ -17,13 +17,13 @@ const MYKARIGAR = "https://www.mykarigar.pk/vendor/tech-dealz";
 const IG_MAIN = "https://www.instagram.com/techdealz24k/";
 const IG_SECOND = "https://www.instagram.com/techdealzpk/";
 
-/* ---------- icons: standalone SVG files in public/icons/ ---------- */
+/* ---------- icons: standalone SVG files in public/icons/ ----------
+   Theme-spec §7: no tinted tile — the 20px SVG sits directly on the
+   card, stroke ink (#131A26) in the file itself. */
 function ImgTile({ src, alt }: { src: string; alt: string }) {
   return (
-    <div className="icon-tile mb-3 flex h-10 w-10 items-center justify-center rounded-[10px] bg-accent-soft">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={src} alt={alt} width={20} height={20} loading="lazy" className="h-5 w-5" />
-    </div>
+    /* eslint-disable-next-line @next/next/no-img-element */
+    <img src={src} alt={alt} width={20} height={20} loading="lazy" className="mb-3 h-5 w-5" />
   );
 }
 
@@ -168,12 +168,14 @@ const ACCESSORIES: { icon: string; name: string; line: string }[] = [
   { icon: "/icons/acc-other.svg", name: "Other accessories", line: "If it is a laptop or mobile accessory, ask us." },
 ];
 
-/* Shop-stock illustration groups (generic categories only, as in the copy file) */
+/* Shop-stock image groups (generic categories only, as in the copy file).
+   No text under the figures — the category names appear in the 8 cards
+   below (theme-spec §10.5). */
 const ACC_GROUPS = [
-  { img: "/images/acc-audio.png", label: "Handsfree · Cable · Adapter", alt: "Illustration of wired handsfree, a coiled cable and a power adapter" },
-  { img: "/images/acc-buds.png", label: "Buds · AirPods", alt: "Illustration of wireless earbuds with a charging case" },
-  { img: "/images/acc-keyboard-mouse.png", label: "Keyboard · Mouse", alt: "Illustration of a keyboard and a mouse" },
-  { img: "/images/acc-other.png", label: "Other accessories", alt: "Illustration of a laptop stand, a USB hub and a cleaning cloth" },
+  { img: "/images/acc-audio.png", alt: "Wired handsfree, a coiled cable and a power adapter" },
+  { img: "/images/acc-buds.png", alt: "Wireless earbuds with a charging case" },
+  { img: "/images/acc-keyboard-mouse.png", alt: "A keyboard and a mouse" },
+  { img: "/images/acc-other.png", alt: "A laptop stand, a USB hub and a cleaning cloth" },
 ];
 
 const NAV = [
@@ -184,21 +186,14 @@ const NAV = [
   { href: "#visit", label: "Visit us" },
 ];
 
-function Eyebrow({ children }: { children: React.ReactNode }) {
-  return (
-    <p className="mb-3 text-xs font-bold uppercase tracking-[0.12em] text-accent">
-      {children}
-    </p>
-  );
-}
-
+/* Section heading (theme-spec §3.1/§4): H2 stands alone — no eyebrow
+   anywhere on the page. H2 → intro 12px; intro → content 32px mobile,
+   48px desktop. */
 function SectionHeading({
-  eyebrow,
   title,
   intro,
   center,
 }: {
-  eyebrow: string;
   title: string;
   intro?: string;
   center?: boolean;
@@ -206,12 +201,15 @@ function SectionHeading({
   return (
     <Reveal>
       <div className={center ? "text-center" : ""}>
-        <Eyebrow>{eyebrow}</Eyebrow>
-        <h2 className="mb-3 text-[26px] font-extrabold leading-[32px] tracking-[-0.02em] lg:text-4xl lg:leading-[44px]">
+        <h2 className="mb-3 text-[24px] font-normal leading-[30px] tracking-[-0.025em] lg:text-[32px] lg:leading-[40px]">
           {title}
         </h2>
         {intro ? (
-          <p className="mb-7 max-w-[640px] text-base leading-[26px] text-muted lg:mb-9">
+          <p
+            className={`mb-8 max-w-[640px] text-base leading-[26px] text-text lg:mb-12 ${
+              center ? "mx-auto" : ""
+            }`}
+          >
             {intro}
           </p>
         ) : null}
@@ -225,21 +223,22 @@ export default function Home() {
     <>
       <ScrollProgress />
       <SiteHeader />
+      <PhoneActionBar />
 
-      <main id="home">
+      <main id="main">
         <Hero />
 
         {/* ---------- Trust pillars ---------- */}
-        <section className="mx-auto max-w-[1120px] scroll-mt-[76px] px-5 py-14 lg:px-8 lg:py-[88px]">
-          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-5">
+        <section className="mx-auto w-[min(100%-48px,1200px)] lg:w-[min(100%-240px,1200px)] scroll-mt-[72px] pb-12 pt-24 lg:scroll-mt-[88px] lg:pb-[72px] lg:pt-[120px]">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-6">
             {PILLARS.map((p, i) => (
               <Reveal key={p.title} delay={i * 70} className="h-full">
-                <div className="card-lift h-full rounded-[14px] border border-line bg-paper p-5">
+                <div className="h-full border border-line bg-card p-6 lg:p-8">
                   <ImgTile src={p.icon} alt="" />
-                  <h3 className="mb-1.5 text-base font-bold leading-[22px]">
+                  <h3 className="mb-1.5 text-[18px] font-medium leading-[26px] lg:text-[20px] lg:leading-[28px]">
                     {p.title}
                   </h3>
-                  <p className="text-sm leading-5 text-muted">{p.text}</p>
+                  <p className="text-base leading-[26px] text-text">{p.text}</p>
                 </div>
               </Reveal>
             ))}
@@ -249,15 +248,14 @@ export default function Home() {
         {/* ---------- What we repair ---------- */}
         <section
           id="repairs"
-          className="scroll-mt-[76px] bg-bg py-14 lg:py-[88px]"
+          className="scroll-mt-[72px] pb-12 pt-24 lg:scroll-mt-[88px] lg:pb-[72px] lg:pt-[120px]"
         >
-          <div className="mx-auto max-w-[1120px] px-5 lg:px-8">
+          <div className="mx-auto w-[min(100%-48px,1200px)] lg:w-[min(100%-240px,1200px)]">
             <SectionHeading
-              eyebrow="What we repair"
               title="One shop. Every laptop problem. Every day."
               intro="If it is a laptop problem, we fix it. Pick your problem below — or just message us on WhatsApp and tell us what is wrong."
             />
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
               {REPAIRS.map((r, i) => (
                 <Reveal
                   key={r.title}
@@ -265,20 +263,20 @@ export default function Home() {
                   mobileDelay={0}
                   className="h-full"
                 >
-                  <article className="card-lift flex h-full min-h-[168px] flex-col rounded-[14px] border border-line bg-paper p-5">
+                  <article className="card-lift flex h-full min-h-[168px] flex-col border border-line bg-card p-6 lg:p-8">
                     <ImgTile src={r.icon} alt="" />
-                    <h3 className="mb-1.5 text-lg font-bold leading-6">
+                    <h3 className="mb-1.5 text-[18px] font-medium leading-[26px] lg:text-[20px] lg:leading-[28px]">
                       {r.title}
                     </h3>
-                    <p className="mb-2 text-[15px] leading-[22px] text-muted">
+                    <p className="mb-2 text-base leading-[26px] text-text">
                       {r.symptom}
                     </p>
-                    <p className="mb-3.5 flex-1 text-[15px] leading-[22px]">
+                    <p className="mb-3.5 flex-1 text-base leading-[26px] text-text">
                       {r.fix}
                     </p>
                     <a
                       href={WA}
-                      className="link-draw flex min-h-12 items-center border-t border-line text-[15px] font-bold text-accent-dark"
+                      className="link-draw inline-flex min-h-11 items-center self-start text-base font-medium text-accent-text"
                     >
                       Ask on WhatsApp →
                     </a>
@@ -286,16 +284,16 @@ export default function Home() {
                 </Reveal>
               ))}
               <Reveal delay={70} mobileDelay={0} className="h-full">
-                <article className="card-lift flex h-full min-h-[168px] flex-col rounded-[14px] border border-ink bg-ink p-5 text-white">
-                  <h3 className="mb-1.5 text-lg font-bold leading-6">
+                <article className="card-lift flex h-full min-h-[168px] flex-col border border-ink bg-ink p-6 text-white lg:p-8">
+                  <h3 className="mb-1.5 text-[20px] font-medium leading-[28px]">
                     Something else wrong?
                   </h3>
-                  <p className="mb-4 flex-1 text-[15px] leading-[22px] text-muted-dark">
+                  <p className="mb-4 flex-1 text-base leading-[26px] text-muted-dark">
                     Tell us on WhatsApp and we will tell you if we can fix it.
                   </p>
                   <a
                     href={WA}
-                    className="btn-anim inline-flex min-h-[52px] items-center justify-center rounded-xl bg-whatsapp px-[22px] text-base font-bold text-wa-text transition-colors hover:bg-wa-hover"
+                    className="btn-anim inline-flex min-h-12 items-center justify-center rounded-[2px] bg-whatsapp px-6 text-base font-medium text-wa-text transition-colors hover:bg-wa-hover"
                   >
                     WhatsApp {PHONE}
                   </a>
@@ -308,10 +306,9 @@ export default function Home() {
         {/* ---------- How it works ---------- */}
         <section
           id="how-it-works"
-          className="mx-auto max-w-[1120px] scroll-mt-[76px] px-5 py-14 lg:px-8 lg:py-[88px]"
+          className="mx-auto w-[min(100%-48px,1200px)] lg:w-[min(100%-240px,1200px)] scroll-mt-[72px] pb-12 pt-24 lg:scroll-mt-[88px] lg:pb-[72px] lg:pt-[120px]"
         >
           <SectionHeading
-            eyebrow="How it works"
             title="Four steps. No surprises."
             intro="No forms, no booking system. Just message us or walk in."
           />
@@ -326,12 +323,12 @@ export default function Home() {
                   mobileMaxWidth={1024}
                 >
                 <div className="flex gap-3.5 lg:flex-col">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent text-lg font-extrabold text-white">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent-text text-[18px] font-medium text-white">
                     {i + 1}
                   </span>
                   <div>
-                    <h3 className="mb-1 text-base font-bold">{s.title}</h3>
-                    <p className="text-[15px] leading-[22px] text-muted">
+                    <h3 className="mb-1 text-[18px] font-medium leading-[26px]">{s.title}</h3>
+                    <p className="text-base leading-[26px] text-text">
                       {s.text}
                     </p>
                   </div>
@@ -343,36 +340,28 @@ export default function Home() {
         </section>
 
         {/* ---------- Shop stock ---------- */}
-        <section id="shop" className="scroll-mt-[76px] bg-bg py-14 lg:py-[88px]">
-          <div className="mx-auto max-w-[1120px] px-5 lg:px-8">
+        <section id="shop" className="scroll-mt-[72px] pb-12 pt-24 lg:scroll-mt-[88px] lg:pb-[72px] lg:pt-[120px]">
+          <div className="mx-auto w-[min(100%-48px,1200px)] lg:w-[min(100%-240px,1200px)]">
             <SectionHeading
-              eyebrow="What we have in the shop"
               title="Everything under one roof."
               intro="Laptop and mobile accessories, in the shop. Ask on WhatsApp to confirm stock before you come."
             />
-            <div className="mb-5 grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-5">
+            <div className="mb-8 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:mb-12 lg:gap-6">
               {ACC_GROUPS.map((g, i) => (
                 <Reveal
-                  key={g.label}
+                  key={g.img}
                   delay={i * 70}
                   mobileDelay={(i % 2) * 70}
                   mobileMaxWidth={1024}
                   className="h-full"
                 >
-                  <figure className="card-lift h-full overflow-hidden rounded-[14px] border border-line bg-paper">
+                  <figure className="h-full overflow-hidden border border-line bg-card">
                     <ParallaxFigure src={g.img} alt={g.alt} />
-                    <figcaption className="px-4 py-3 text-sm font-bold leading-5">
-                      {g.label}
-                    </figcaption>
                   </figure>
                 </Reveal>
               ))}
             </div>
-            <p className="mb-7 text-[13px] leading-5 text-muted lg:mb-9">
-              Illustrations — drawings of the kinds of accessories in the
-              shop, not photos of specific stock.
-            </p>
-            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-5">
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-6">
               {ACCESSORIES.map((a, i) => (
                 <Reveal
                   key={a.name}
@@ -381,17 +370,17 @@ export default function Home() {
                   mobileMaxWidth={1024}
                   className="h-full"
                 >
-                  <article className="card-lift h-full rounded-[14px] border border-line bg-paper p-4">
+                  <article className="card-lift flex h-full flex-col border border-line bg-card p-6 lg:p-8">
                     <ImgTile src={a.icon} alt="" />
-                    <h3 className="mb-1 text-base font-bold leading-6">
+                    <h3 className="mb-1 text-[18px] font-medium leading-[26px] lg:text-[20px] lg:leading-[28px]">
                       {a.name}
                     </h3>
-                    <p className="mb-2.5 text-sm leading-5 text-muted">
+                    <p className="mb-2.5 flex-1 text-base leading-[26px] text-text">
                       {a.line}
                     </p>
                     <a
                       href={WA}
-                      className="link-draw flex min-h-11 items-center self-start text-sm font-bold text-accent-dark"
+                      className="link-draw inline-flex min-h-11 items-center self-start text-base font-medium text-accent-text"
                     >
                       Ask on WhatsApp to confirm stock
                     </a>
@@ -399,23 +388,22 @@ export default function Home() {
                 </Reveal>
               ))}
             </div>
-            <p className="mt-5 text-[13px] leading-5 text-muted">
+            <p className="mt-5 text-sm leading-5 text-muted">
               Stock changes — ask on WhatsApp to confirm before you come. No
               prices listed — the shop will confirm on WhatsApp.
             </p>
           </div>
         </section>
 
-        {/* ---------- Before / after (illustrations, not photos) ---------- */}
+        {/* ---------- Before / after ---------- */}
         <BeforeAfter />
 
         {/* ---------- Why Tech Dealz ---------- */}
-        <section className="mx-auto max-w-[1120px] scroll-mt-[76px] px-5 py-14 lg:px-8 lg:py-[88px]">
-          <div className="grid gap-7 lg:grid-cols-[55%_45%]">
+        <section className="mx-auto w-[min(100%-48px,1200px)] lg:w-[min(100%-240px,1200px)] scroll-mt-[72px] pb-12 pt-24 lg:scroll-mt-[88px] lg:pb-[72px] lg:pt-[120px]">
+          <div className="grid gap-7 lg:grid-cols-[55fr_45fr]">
             <Reveal>
               <div>
                 <SectionHeading
-                  eyebrow="Why Tech Dealz"
                   title="A real repair bench. A shop you can visit."
                 />
                 <WhyWords />
@@ -429,7 +417,7 @@ export default function Home() {
                   ].map((item) => (
                     <li
                       key={item}
-                      className="relative py-2 pl-[30px] font-semibold"
+                      className="relative py-3 pl-[30px] text-base font-medium leading-[26px] text-text"
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
@@ -438,7 +426,7 @@ export default function Home() {
                         aria-hidden="true"
                         width={20}
                         height={20}
-                        className="absolute left-0 top-[9px] h-5 w-5"
+                        className="absolute left-0 top-[13px] h-5 w-5"
                       />
                       {item}
                     </li>
@@ -447,28 +435,28 @@ export default function Home() {
               </div>
             </Reveal>
             <Reveal delay={120}>
-              <div className="h-full rounded-2xl bg-ink-2 p-7 text-white">
-                <h3 className="mb-1 text-xl font-extrabold">Tech Dealz</h3>
-                <p className="mb-5 text-muted-dark">Run by Muhammad Arsal</p>
-                <div className="border-t border-[#243247] py-2.5">
+              <div className="h-full bg-ink-2 p-6 text-white lg:p-8">
+                <h3 className="mb-1 text-[20px] font-medium leading-[28px]">Tech Dealz</h3>
+                <p className="mb-5 text-sm text-muted-dark">Run by Muhammad Arsal</p>
+                <div className="border-t border-line-dark py-2.5">
                   <small className="block text-[13px] text-muted-dark">
                     Address
                   </small>
-                  <b className="text-base">
+                  <b className="text-base font-medium">
                     Shop 24k, Usmania Tower, Rehmat Market, Wapda Town, Lahore
                   </b>
                 </div>
-                <div className="border-t border-[#243247] py-2.5">
+                <div className="border-t border-line-dark py-2.5">
                   <small className="block text-[13px] text-muted-dark">
                     Hours
                   </small>
-                  <b className="text-base">Monday–Sunday, 1–11 PM</b>
+                  <b className="text-base font-medium">Monday–Sunday, 1–11 PM</b>
                 </div>
-                <div className="border-t border-[#243247] py-2.5">
+                <div className="border-t border-line-dark py-2.5">
                   <small className="block text-[13px] text-muted-dark">
                     Phone / WhatsApp
                   </small>
-                  <b className="text-base">{PHONE}</b>
+                  <b className="text-base font-medium">{PHONE}</b>
                 </div>
               </div>
             </Reveal>
@@ -476,29 +464,28 @@ export default function Home() {
         </section>
 
         {/* ---------- Reviews ---------- */}
-        <section className="mx-auto max-w-[1120px] scroll-mt-[76px] px-5 py-14 lg:px-8 lg:py-[88px]">
+        <section className="mx-auto w-[min(100%-48px,1200px)] lg:w-[min(100%-240px,1200px)] scroll-mt-[72px] pb-12 pt-24 lg:scroll-mt-[88px] lg:pb-[72px] lg:pt-[120px]">
           <SectionHeading
-            eyebrow="Reviews"
             title="4.9 stars. 30 reviews. One shop."
             center
           />
           <Reveal>
-            <div className="mx-auto max-w-[560px] rounded-2xl border border-line bg-paper px-6 py-8 text-center">
+            <div className="mx-auto max-w-[560px] border border-line bg-card px-6 py-8 text-center">
               <div
                 className="stars-pop text-[28px] tracking-[4px] text-star"
                 aria-label="Rated 4.9 out of 5 stars"
               >
                 ★★★★★
               </div>
-              <div className="mt-2 text-[44px] font-extrabold leading-[52px]">
+              <div className="mt-2 text-[32px] font-medium leading-[38px] text-text lg:text-[38px] lg:leading-[44px]">
                 <CountUp />
               </div>
-              <p className="mb-5 text-muted">stars from 30 reviews on MyKarigar</p>
+              <p className="mb-5 text-base leading-[26px] text-text">stars from 30 reviews on MyKarigar</p>
               <a
                 href={MYKARIGAR}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-anim inline-flex min-h-12 items-center justify-center rounded-xl border border-[#C9D2DC] px-5 text-base font-bold text-text"
+                className="btn-anim inline-flex min-h-12 items-center justify-center rounded-[2px] border border-[#C9D2DC] px-5 text-base font-medium text-text"
               >
                 Read the reviews on MyKarigar →
               </a>
@@ -507,9 +494,9 @@ export default function Home() {
         </section>
 
         {/* ---------- FAQ ---------- */}
-        <section id="faq" className="scroll-mt-[76px] bg-bg py-14 lg:py-[88px]">
-          <div className="mx-auto max-w-[1120px] px-5 lg:px-8">
-            <SectionHeading eyebrow="FAQ" title="Questions? Answered." />
+        <section id="faq" className="scroll-mt-[72px] pb-12 pt-24 lg:scroll-mt-[88px] lg:pb-[72px] lg:pt-[120px]">
+          <div className="mx-auto w-[min(100%-48px,1200px)] lg:w-[min(100%-240px,1200px)]">
+            <SectionHeading title="Questions? Answered." />
             <Faq />
           </div>
         </section>
@@ -517,18 +504,26 @@ export default function Home() {
         {/* ---------- Visit us ---------- */}
         <section
           id="visit"
-          className="mx-auto max-w-[1120px] scroll-mt-[76px] px-5 py-14 lg:px-8 lg:py-[88px]"
+          className="mx-auto w-[min(100%-48px,1200px)] lg:w-[min(100%-240px,1200px)] scroll-mt-[72px] pb-12 pt-24 lg:scroll-mt-[88px] lg:pb-[72px] lg:pt-[120px]"
         >
-          <SectionHeading eyebrow="Visit us" title="Come to the shop." />
+          <SectionHeading title="Come to the shop." />
+          <p className="type-moment">
+            <a href={MAP} target="_blank" rel="noopener noreferrer">
+              Rehmat Market, Wapda Town
+            </a>
+          </p>
           <Reveal>
-            <div className="rounded-[18px] bg-ink p-6 text-white lg:grid lg:grid-cols-2 lg:gap-8 lg:p-8">
+            <div
+              id="visit-card"
+              className="bg-ink p-6 text-white lg:grid lg:grid-cols-2 lg:gap-8 lg:p-8"
+            >
               <div>
-                <h3 className="mb-1 flex items-center gap-2 text-lg font-bold">
+                <h3 className="mb-1 flex items-center gap-2 text-lg font-medium">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src="/icons/util-pin.svg" alt="" aria-hidden="true" width={20} height={20} className="h-5 w-5" />
                   Address
                 </h3>
-                <p className="mb-3 text-lg font-bold leading-[26px]">
+                <p className="mb-3 text-lg font-medium leading-[26px]">
                   Shop No. 24k, Usmania Tower, Rehmat Market, Wapda Town, Lahore
                 </p>
                 <p className="mb-1.5 text-muted-dark">
@@ -536,7 +531,7 @@ export default function Home() {
                   <img src="/icons/util-clock.svg" alt="" aria-hidden="true" width={20} height={20} className="mr-2 inline h-5 w-5 align-[-4px]" />
                   Hours — Monday–Sunday, 1–11 PM
                 </p>
-                <p className="mb-5 mt-3 text-xl font-extrabold text-white">
+                <p className="mb-5 mt-3 text-[20px] font-medium leading-[28px] text-white">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src="/icons/util-phone.svg" alt="" aria-hidden="true" width={20} height={20} className="mr-2 inline h-5 w-5 align-[-4px]" />
                   {PHONE}
@@ -546,13 +541,13 @@ export default function Home() {
                 <div className="flex flex-col gap-3 lg:flex-row">
                   <a
                     href={WA}
-                    className="btn-anim inline-flex min-h-[52px] items-center justify-center rounded-xl bg-whatsapp px-[22px] text-base font-bold text-wa-text transition-colors hover:bg-wa-hover"
+                    className="btn-anim inline-flex min-h-12 items-center justify-center rounded-[2px] bg-whatsapp px-6 text-base font-medium text-wa-text transition-colors hover:bg-wa-hover"
                   >
                     WhatsApp {PHONE}
                   </a>
                   <a
                     href={TEL}
-                    className="btn-anim inline-flex min-h-[52px] items-center justify-center rounded-xl border border-white/40 px-[22px] text-base font-bold text-white"
+                    className="btn-anim inline-flex min-h-12 items-center justify-center rounded-[2px] border border-white/40 px-6 text-base font-medium text-white"
                   >
                     Call {PHONE}
                   </a>
@@ -562,7 +557,7 @@ export default function Home() {
                     href={MAP}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="link-draw block w-fit py-1.5 text-[15px] font-bold text-accent"
+                    className="link-draw block w-fit py-1.5 text-[15px] font-medium text-accent"
                   >
                     Open in Google Maps →
                   </a>
@@ -592,37 +587,62 @@ export default function Home() {
       {/* ---------- Footer ---------- */}
       <footer className="bg-ink py-10 text-muted-dark lg:py-14">
         <Reveal>
-          <div className="mx-auto max-w-[1120px] px-5 text-sm lg:px-8">
-          <a href="#home" className="mb-3 block text-xl font-extrabold text-white">
-            Tech <span className="text-accent">Dealz</span>
-          </a>
-          <p>
-            Shop No. 24k, Usmania Tower, Rehmat Market, Wapda Town, Lahore ·
-            Mon–Sun 1–11 PM · {PHONE}
-          </p>
-          <nav
-            className="my-4 flex flex-wrap gap-5"
-            aria-label="Footer"
-          >
-            {NAV.map((n) => (
-              <a key={n.href} href={n.href} className="hover:text-white">
-                {n.label}
-              </a>
-            ))}
-          </nav>
-          <p>
-            Instagram:{" "}
-            <a href={IG_MAIN} target="_blank" rel="noopener noreferrer" className="hover:text-white">
-              @techdealz24k
-            </a>{" "}
-            ·{" "}
-            <a href={IG_SECOND} target="_blank" rel="noopener noreferrer" className="hover:text-white">
-              @techdealzpk
+          <div className="mx-auto w-[min(100%-48px,1200px)] lg:w-[min(100%-240px,1200px)]">
+            <a href="#home" className="text-[20px] font-medium leading-7 text-white">
+              Tech <span className="text-accent">Dealz</span>
             </a>
-          </p>
-          <p className="mt-4 text-[13px] text-[#5A6575]">
-            Portfolio showcase — visit the shop for repair and accessories.
-          </p>
+            <div className="mt-8 grid gap-8 lg:grid-cols-3">
+              <div>
+                <p className="mb-2 text-[13px] font-medium leading-4 text-muted-dark">Visit</p>
+                <p className="text-base leading-[26px]">
+                  <a
+                    href={MAP}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-white hover:underline"
+                  >
+                    Shop No. 24k, Usmania Tower, Rehmat Market, Wapda Town, Lahore
+                  </a>
+                </p>
+                <p className="mt-1 text-base leading-[26px] text-muted-dark">Mon–Sun 1–11 PM</p>
+              </div>
+              <div>
+                <p className="mb-2 text-[13px] font-medium leading-4 text-muted-dark">Contact</p>
+                <p className="text-base leading-[26px]">
+                  <a href={TEL} className="font-medium text-white hover:underline">
+                    {PHONE}
+                  </a>
+                </p>
+                <p className="mt-1 text-base leading-[26px]">
+                  <a href={WA} className="text-muted-dark hover:text-white">
+                    WhatsApp {PHONE}
+                  </a>
+                </p>
+                <p className="mt-1 text-base leading-[26px]">
+                  Instagram:{" "}
+                  <a href={IG_MAIN} target="_blank" rel="noopener noreferrer" className="text-muted-dark hover:text-white">
+                    @techdealz24k
+                  </a>{" "}
+                  ·{" "}
+                  <a href={IG_SECOND} target="_blank" rel="noopener noreferrer" className="text-muted-dark hover:text-white">
+                    @techdealzpk
+                  </a>
+                </p>
+              </div>
+              <div>
+                <p className="mb-2 text-[13px] font-medium leading-4 text-muted-dark">Explore</p>
+                <nav className="flex flex-col gap-2" aria-label="Footer">
+                  {NAV.map((n) => (
+                    <a key={n.href} href={n.href} className="w-fit text-base leading-[26px] text-muted-dark hover:text-white">
+                      {n.label}
+                    </a>
+                  ))}
+                </nav>
+              </div>
+            </div>
+            <p className="mt-10 border-t border-line-dark pt-5 text-[13px] leading-5 text-muted-dark">
+              Tech Dealz · 2026 · Portfolio showcase — visit the shop for repair and accessories.
+            </p>
           </div>
         </Reveal>
       </footer>

@@ -15,7 +15,9 @@ import {
   useMediaQuery,
 } from "./motion-helpers";
 
-/* Hero (motion spec §5.1) — dealt moment #1.
+/* Hero (motion spec §5.1) — dealt moment #1, re-executed per
+   theme-spec §9: flat ink, no dot grid, no glow blob, no float loop,
+   H1 all white at 400 with no underline and no coloured word.
    Desktop (≥1024px): the hero pins for +60vh of scroll distance. The pin
    is CSS `sticky` inside a measured wrapper (wrapper height = hero height
    + 60vh, so the sticky duration is exactly 60vh); the scrub progress is
@@ -43,7 +45,6 @@ export default function Hero() {
   const artY = useTransform(progress, [0.25, 0.75], [0, -24]);
   const artScale = useTransform(progress, [0.25, 0.75], [1, 0.96]);
   const artOpacity = useTransform(progress, [0.25, 0.75], [1, 0]);
-  const glowOpacity = useTransform(progress, [0.6, 1], [1, 0]);
 
   /* Mobile exit fade. The hero sits at the top of the page, so the spec's
      `cover` offset is degenerate here (progress would start mid-range at
@@ -98,56 +99,49 @@ export default function Hero() {
       : { y: mArtY };
   const trustStyle =
     reduce || !isDesktop ? undefined : { opacity: trustOpacity };
-  const glowStyle =
-    reduce || !isDesktop ? undefined : { opacity: glowOpacity };
 
   return (
     <div
       ref={wrapperRef}
+      id="home"
       style={pinHeight ? { height: pinHeight } : undefined}
       className="relative"
     >
       <section
         ref={heroRef}
-        className={`hero-bg relative overflow-hidden text-white${
+        className={`relative overflow-hidden bg-ink text-white${
           pinHeight ? " lg:sticky lg:top-0" : ""
         }`}
       >
-        <motion.div
-          aria-hidden="true"
-          style={glowStyle}
-          className="pointer-events-none absolute -top-24 right-0 h-72 w-72"
-        >
-          <div className="hero-glow h-full w-full rounded-full bg-accent opacity-[0.12] blur-3xl" />
-        </motion.div>
-        <div className="relative mx-auto max-w-[1120px] px-5 py-14 lg:px-8 lg:py-20">
-          <div className="grid gap-8 lg:grid-cols-[55%_45%] lg:items-center">
+        <div className="relative mx-auto w-[min(100%-48px,1200px)] lg:w-[min(100%-240px,1200px)] pb-12 pt-24 lg:pb-[72px] lg:pt-[120px]">
+          <div className="grid gap-8 lg:grid-cols-[55fr_45fr] lg:items-center">
             <motion.div style={textStyle}>
               <div>
-                <p className="enter d1 mb-3 text-xs font-bold uppercase tracking-[0.12em] text-accent">
+                <p className="enter d1 mb-3 text-[13px] font-medium leading-4 text-accent">
                   Laptop repair &amp; accessories · Rehmat Market, Wapda Town
                 </p>
-                <h1 className="enter d2 max-w-[560px] text-[34px] font-extrabold leading-10 tracking-[-0.02em] lg:text-[56px] lg:leading-[60px]">
+                <h1 className="enter d2 max-w-[560px] text-[32px] font-normal leading-[37px] tracking-[-0.025em] lg:text-[48px] lg:leading-[52px]">
                   <span className="block">Laptop fixed.</span>
                   <span className="block">Right here in</span>
-                  <span className="block">
-                    <span className="h1-underline">Wapda Town.</span>
-                  </span>
+                  <span className="block">Wapda Town.</span>
                 </h1>
-                <p className="enter d3 mt-4 max-w-[480px] text-[17px] leading-7 text-muted-dark">
+                <p className="enter d3 mt-4 max-w-[480px] text-[18px] leading-[28px] text-muted-dark">
                   Laptop repair and accessories at Shop 24k, Usmania Tower,
                   Rehmat Market — message us on WhatsApp first, or walk in.
                 </p>
-                <div className="enter d4 mt-6 flex flex-col gap-3 lg:flex-row">
+                <div
+                  id="hero-ctas"
+                  className="enter d4 mt-6 flex flex-col gap-3 lg:flex-row"
+                >
                   <a
                     href={WA}
-                    className="btn-anim inline-flex min-h-[52px] items-center justify-center rounded-xl bg-whatsapp px-[22px] text-base font-bold text-wa-text transition-colors hover:bg-wa-hover"
+                    className="btn-anim inline-flex min-h-12 items-center justify-center rounded-[2px] bg-whatsapp px-6 text-base font-medium text-wa-text transition-colors hover:bg-wa-hover"
                   >
                     WhatsApp {PHONE}
                   </a>
                   <a
                     href="#visit"
-                    className="btn-anim inline-flex min-h-[52px] items-center justify-center rounded-xl border border-white/40 px-[22px] text-base font-bold text-white"
+                    className="btn-anim inline-flex min-h-12 items-center justify-center rounded-[2px] border border-white/40 px-6 text-base font-medium text-white"
                   >
                     Visit the shop →
                   </a>
@@ -155,27 +149,24 @@ export default function Hero() {
               </div>
             </motion.div>
             <motion.div style={artStyle}>
-              <div className="enter d3 relative overflow-hidden rounded-2xl border border-[#243247] bg-ink-2">
+              <div className="enter d3 relative overflow-hidden border border-line-dark bg-ink-2">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/images/hero-repair.png"
-                  alt="Illustration of a laptop being repaired, with tools on a bench"
+                  alt="Laptop being repaired, with tools on a bench"
                   width={1920}
                   height={1200}
-                  className="hero-img block h-auto w-full"
+                  className="block h-auto w-full"
                 />
-                <p className="px-5 pb-4 pt-1 text-center text-[13px] text-muted-dark">
-                  Illustration — not a photo of the shop.
-                </p>
               </div>
             </motion.div>
           </div>
 
           {/* Trust strip — only the four verified facts */}
           <motion.div style={trustStyle}>
-            <div className="enter d6 mt-8 grid grid-cols-2 gap-5 border-t border-card-border pt-5 lg:mt-12 lg:grid-cols-4">
+            <div className="enter d6 mt-8 grid grid-cols-2 gap-5 border-t border-line-dark pt-5 lg:mt-12 lg:grid-cols-4">
               <div>
-                <b className="block text-base text-white">
+                <b className="block text-base font-medium text-white">
                   <span className="text-star">★</span> 4.9
                 </b>
                 <span className="text-sm text-muted-dark">
@@ -183,17 +174,17 @@ export default function Hero() {
                 </span>
               </div>
               <div>
-                <b className="block text-base text-white">Mon–Sun</b>
+                <b className="block text-base font-medium text-white">Mon–Sun</b>
                 <span className="text-sm text-muted-dark">1–11 PM</span>
               </div>
               <div>
-                <b className="block text-base text-white">Rehmat Market</b>
+                <b className="block text-base font-medium text-white">Rehmat Market</b>
                 <span className="text-sm text-muted-dark">
                   Wapda Town, Lahore
                 </span>
               </div>
               <div>
-                <b className="block text-base text-white">{PHONE}</b>
+                <b className="block text-base font-medium text-white">{PHONE}</b>
                 <span className="text-sm text-muted-dark">WhatsApp / Call</span>
               </div>
             </div>

@@ -18,23 +18,22 @@ import {
 } from "./motion-helpers";
 
 /* Before / After (motion spec §5.6) — dealt moment #2: a scroll-scrubbed
-   wipe between the two matched illustrations (cracked → fixed).
+   wipe between the two matched images (cracked → fixed).
    Desktop (≥768px): the section pins for +80vh (sticky heading + frame
    inside a measured wrapper). Mobile: no pin — the frame is sticky
    inside a 150vh wrapper (sticky, never a trap). Reduced motion / no-JS:
-   the v2 side-by-side layout, both illustrations fully visible.
+   the v2 side-by-side layout, both images fully visible.
    The wipe is clip-path: inset() on the After image only (transform/
    opacity elsewhere); the divider rides the boundary via `left`, exactly
-   as §5.6 specifies. The honesty caption is static and never covered. */
+   as §5.6 specifies. Per theme-spec §10.6 there are no captions under
+   any image here: the Before/After chips on the images are the only
+   labels. */
 
 function BaHeading() {
   return (
     <Reveal>
       <div>
-        <p className="mb-3 text-xs font-bold uppercase tracking-[0.12em] text-accent">
-          Before / after
-        </p>
-        <h2 className="mb-3 text-[26px] font-extrabold leading-[32px] tracking-[-0.02em] lg:text-4xl lg:leading-[44px]">
+        <h2 className="mb-3 text-[24px] font-normal leading-[30px] tracking-[-0.025em] lg:text-[32px] lg:leading-[40px]">
           Your device, like brand new.
         </h2>
       </div>
@@ -50,11 +49,11 @@ function WipeFrame({
   dividerLeft: MotionValue<string>;
 }) {
   return (
-    <div className="ba-frame relative aspect-[4/3] overflow-hidden rounded-2xl border border-line bg-ink-2">
+    <div className="ba-frame relative aspect-[4/3] overflow-hidden border border-line bg-ink-2">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src="/images/before-after-cracked.png"
-        alt="Illustration of a laptop with a cracked screen"
+        alt="Laptop with a cracked screen"
         width={1792}
         height={1344}
         loading="lazy"
@@ -63,7 +62,7 @@ function WipeFrame({
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <motion.img
         src="/images/before-after-fixed.png"
-        alt="Illustration of a laptop with a fixed screen"
+        alt="Laptop with a fixed screen"
         width={1824}
         height={1376}
         loading="lazy"
@@ -75,28 +74,13 @@ function WipeFrame({
         className="ba-divider pointer-events-none absolute bottom-0 top-0 w-[2px] -translate-x-1/2 bg-accent"
         style={{ left: dividerLeft }}
       />
-      <span className="absolute left-4 top-4 rounded-full bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.12em] text-white">
+      <span className="absolute left-4 top-4 rounded-[2px] bg-white/10 px-3 py-1 text-xs font-medium uppercase tracking-[0.12em] text-white">
         Before
       </span>
-      <span className="absolute right-4 top-4 rounded-full bg-accent px-3 py-1 text-xs font-bold uppercase tracking-[0.12em] text-white">
+      <span className="absolute right-4 top-4 rounded-[2px] bg-accent-text px-3 py-1 text-xs font-medium uppercase tracking-[0.12em] text-white">
         After
       </span>
     </div>
-  );
-}
-
-function WipeCaption() {
-  return (
-    <>
-      <p className="mt-4 flex items-center justify-between gap-3 text-sm text-muted">
-        <span>Before — Cracked screen</span>
-        <span>After — Fixed screen</span>
-      </p>
-      <p className="mt-5 text-[13px] leading-5 text-muted">
-        Illustrations — drawings of a cracked and a fixed screen, not photos
-        of a real repair.
-      </p>
-    </>
   );
 }
 
@@ -135,7 +119,7 @@ function DesktopWipe() {
   }, [rangeRef, raw]);
 
   return (
-    <section className="mx-auto max-w-[1120px] scroll-mt-[76px] px-5 py-14 lg:px-8 lg:py-[88px]">
+    <section className="mx-auto w-[min(100%-48px,1200px)] lg:w-[min(100%-240px,1200px)] scroll-mt-[72px] pb-12 pt-24 lg:scroll-mt-[88px] lg:pb-[72px] lg:pt-[120px]">
       <div
         ref={wrapperRef}
         style={wrapperHeight ? { height: wrapperHeight } : undefined}
@@ -147,7 +131,6 @@ function DesktopWipe() {
         >
           <BaHeading />
           <WipeFrame clipX={clipX} dividerLeft={dividerLeft} />
-          <WipeCaption />
         </div>
       </div>
     </section>
@@ -185,67 +168,58 @@ function MobileWipe() {
   }, [rangeRef, raw]);
 
   return (
-    <section className="mx-auto max-w-[1120px] scroll-mt-[76px] px-5 py-14 lg:px-8 lg:py-[88px]">
+    <section className="mx-auto w-[min(100%-48px,1200px)] lg:w-[min(100%-240px,1200px)] scroll-mt-[72px] pb-12 pt-24 lg:scroll-mt-[88px] lg:pb-[72px] lg:pt-[120px]">
       <BaHeading />
       <div ref={wrapperRef} className="relative h-[150vh]">
         <div ref={stickyRef} className="sticky top-[76px]">
           <WipeFrame clipX={clipX} dividerLeft={dividerLeft} />
-          <WipeCaption />
         </div>
       </div>
     </section>
   );
 }
 
-/** v2 side-by-side layout — the SSR / no-JS / reduced-motion rendering. */
+/** v2 side-by-side layout — the SSR / no-JS / reduced-motion rendering.
+ *  The Before/After chips sit ON the images (absolute, top corners),
+ *  matching the wipe frame; there is no text under either image. */
 function SideBySide() {
   return (
-    <section className="mx-auto max-w-[1120px] scroll-mt-[76px] px-5 py-14 lg:px-8 lg:py-[88px]">
+    <section className="mx-auto w-[min(100%-48px,1200px)] lg:w-[min(100%-240px,1200px)] scroll-mt-[72px] pb-12 pt-24 lg:scroll-mt-[88px] lg:pb-[72px] lg:pt-[120px]">
       <BaHeading />
-      <div className="grid gap-4 sm:grid-cols-2 lg:gap-5">
+      <div className="grid gap-3 sm:grid-cols-2 lg:gap-6">
         <Reveal className="h-full">
-          <figure className="card-lift h-full overflow-hidden rounded-2xl border border-line bg-ink-2">
+          <figure className="relative h-full overflow-hidden border border-line bg-ink-2">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/images/before-after-cracked.png"
-              alt="Illustration of a laptop with a cracked screen"
+              alt="Laptop with a cracked screen"
               width={1792}
               height={1344}
               loading="lazy"
               className="block h-auto w-full"
             />
-            <figcaption className="flex items-center justify-between gap-3 px-5 py-4">
-              <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.12em] text-white">
-                Before
-              </span>
-              <span className="text-sm text-muted-dark">Cracked screen</span>
-            </figcaption>
+            <span className="absolute left-4 top-4 rounded-[2px] bg-white/10 px-3 py-1 text-xs font-medium uppercase tracking-[0.12em] text-white">
+              Before
+            </span>
           </figure>
         </Reveal>
         <Reveal delay={90} className="h-full">
-          <figure className="card-lift h-full overflow-hidden rounded-2xl border border-line bg-ink-2">
+          <figure className="relative h-full overflow-hidden border border-line bg-ink-2">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/images/before-after-fixed.png"
-              alt="Illustration of a laptop with a fixed screen"
+              alt="Laptop with a fixed screen"
               width={1824}
               height={1376}
               loading="lazy"
               className="block h-auto w-full"
             />
-            <figcaption className="flex items-center justify-between gap-3 px-5 py-4">
-              <span className="rounded-full bg-accent px-3 py-1 text-xs font-bold uppercase tracking-[0.12em] text-white">
-                After
-              </span>
-              <span className="text-sm text-muted-dark">Fixed screen</span>
-            </figcaption>
+            <span className="absolute right-4 top-4 rounded-[2px] bg-accent-text px-3 py-1 text-xs font-medium uppercase tracking-[0.12em] text-white">
+              After
+            </span>
           </figure>
         </Reveal>
       </div>
-      <p className="mt-5 text-[13px] leading-5 text-muted">
-        Illustrations — drawings of a cracked and a fixed screen, not photos
-        of a real repair.
-      </p>
     </section>
   );
 }

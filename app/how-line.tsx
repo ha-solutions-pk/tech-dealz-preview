@@ -31,7 +31,7 @@ export default function HowLine({ children }: { children: ReactNode }) {
       {mounted && !reduce ? (
         <motion.div
           aria-hidden="true"
-          className="hiw-line pointer-events-none absolute left-0 right-0 top-5 hidden h-[2px] origin-left bg-accent lg:block"
+          className="hiw-line pointer-events-none absolute left-0 right-0 top-5 hidden h-[2px] origin-left bg-accent-text lg:block"
           style={{ scaleX }}
         />
       ) : null}
