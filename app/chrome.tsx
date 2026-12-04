@@ -59,11 +59,15 @@ export function SiteHeader() {
       }`}
     >
       <div className="mx-auto flex h-14 w-[min(100%-48px,1200px)] lg:w-[min(100%-240px,1200px)] items-center justify-between lg:h-[72px]">
-        <a
-          href="#home"
-          className="text-[20px] font-medium leading-7 text-white"
-        >
-          Tech <span className="text-accent">Dealz</span>
+        <a href="#home" className="flex items-center" aria-label="Tech Dealz — home">
+          {/* Real logo (white artwork, transparent) on the dark ink header. */}
+          <img
+            src="/tech-dealz-logo-light.png"
+            alt="Tech Dealz"
+            width={1024}
+            height={1024}
+            className="h-12 w-auto lg:h-14"
+          />
         </a>
         <nav className="hidden items-center gap-7 lg:flex" aria-label="Main">
           {NAV.map((n) => (

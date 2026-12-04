@@ -18,7 +18,7 @@ export const metadata: Metadata = {
     "Tech Dealz — Laptop Repair & Accessories | Rehmat Market, Wapda Town, Lahore",
   description:
     "Laptop repair and accessories at Shop 24k, Usmania Tower, Rehmat Market, Wapda Town, Lahore. Free diagnosis, every type of laptop repair, open 1–11 PM. WhatsApp 0332 4440702.",
-  icons: { icon: "/favicon.svg" },
+  icons: { icon: "/tech-dealz-logo-clean.png" },
   other: {
     "page-type": "place",
     "site-kind": "other",

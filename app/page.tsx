@@ -614,8 +614,15 @@ export default function Home() {
       <footer className="bg-ink py-10 text-muted-dark lg:py-14">
         <Reveal>
           <div className="mx-auto w-[min(100%-48px,1200px)] lg:w-[min(100%-240px,1200px)]">
-            <a href="#home" className="text-[20px] font-medium leading-7 text-white">
-              Tech <span className="text-accent">Dealz</span>
+            <a href="#home" className="inline-block" aria-label="Tech Dealz — home">
+              {/* Real logo (white artwork, transparent) on the dark ink footer. */}
+              <img
+                src="/tech-dealz-logo-light.png"
+                alt="Tech Dealz"
+                width={1024}
+                height={1024}
+                className="h-16 w-auto lg:h-20"
+              />
             </a>
             <div className="mt-8 grid gap-8 lg:grid-cols-3">
               <div>
