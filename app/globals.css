@@ -144,6 +144,19 @@ summary:focus-visible {
     transform: scale(1);
   }
 }
+/* Phase 9.1 — laptop diagram hotspot fade-in on mount (when a layer's
+   dots appear as the scrub separates it). */
+@keyframes dot-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.dot-in {
+  animation: dot-in 0.4s ease-out;
+}
 
 /* Hero entrance: staggered, once on load */
 .enter {
@@ -277,6 +290,13 @@ summary:focus-visible {
   /* Phase 9 — laptop diagram: no pointer tilt, hotspots static. */
   .laptop-diagram-tilt {
     transform: none !important;
+  }
+  /* Phase 9.1 — laptop diagram: no layer zoom/scale/tilt, no dot fade. */
+  .laptop-layer-zoom {
+    transform: none !important;
+  }
+  .dot-in {
+    animation: none !important;
   }
   /* Phase 8 — reviews marquee: static centred grid, each card once
      (the aria-hidden duplicate is hidden). No motion is computed. */
