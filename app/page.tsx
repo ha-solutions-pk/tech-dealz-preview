@@ -3,6 +3,7 @@ import Reveal from "./reveal";
 import BeforeAfter from "./before-after";
 import CountUp from "./count-up";
 import ReviewsSlider from "./reviews-slider";
+import LaptopDiagram from "./laptop-diagram";
 import Hero from "./hero";
 import HowLine from "./how-line";
 import ParallaxFigure from "./parallax-figure";
@@ -308,6 +309,9 @@ export default function Home() {
             </div>
           </div>
         </section>
+
+        {/* ---------- Interactive laptop diagram (Phase 9) ---------- */}
+        <LaptopDiagram />
 
         {/* ---------- How it works ---------- */}
         <section

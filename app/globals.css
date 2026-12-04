@@ -274,6 +274,10 @@ summary:focus-visible {
   .acc-parallax img {
     transform: none !important;
   }
+  /* Phase 9 — laptop diagram: no pointer tilt, hotspots static. */
+  .laptop-diagram-tilt {
+    transform: none !important;
+  }
   /* Phase 8 — reviews marquee: static centred grid, each card once
      (the aria-hidden duplicate is hidden). No motion is computed. */
   .reviews-track {
