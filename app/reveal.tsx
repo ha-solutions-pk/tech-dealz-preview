@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { useMounted } from "./motion-helpers";
+import { useMounted, useMediaQuery } from "./motion-helpers";
 
 /* Scroll reveal, motion spec §1/§5: one-shot, once, transform/opacity only.
    Implemented with motion `whileInView` (spec §7.1 option b): the hidden
@@ -10,18 +10,6 @@ import { useMounted } from "./motion-helpers";
    hidden inline styles and the page is fully visible with JS disabled.
    Never run two motion systems on one element — this is the only reveal
    system on the page (the old IntersectionObserver version is gone). */
-
-function useMediaQuery(query: string): boolean {
-  const [matches, setMatches] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia(query);
-    setMatches(mq.matches);
-    const onChange = (e: MediaQueryListEvent) => setMatches(e.matches);
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, [query]);
-  return matches;
-}
 
 export default function Reveal({
   children,

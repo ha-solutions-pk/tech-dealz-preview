@@ -13,13 +13,11 @@ import { PhoneActionBar, ScrollProgress, SiteHeader } from "./chrome";
 const WA = "https://wa.me/923324440702";
 const TEL = "tel:+923324440702";
 const PHONE = "0332 4440702";
-const MAP =
-  "https://www.google.com/maps/search/?api=1&query=C797%2BJX+Lahore";
+const MAP = "https://www.google.com/maps/search/?api=1&query=C797%2BJX+Lahore";
 /* Phase 8 — Google Maps embed, plus code C797+JX Lahore, no API key.
    The shop has NO Google Maps listing of its own — this embed shows
    the plus-code location, not a claimed listing. */
-const MAP_EMBED =
-  "https://www.google.com/maps?q=C797%2BJX+Lahore&output=embed";
+const MAP_EMBED = "https://www.google.com/maps?q=C797%2BJX+Lahore&output=embed";
 const MYKARIGAR = "https://www.mykarigar.pk/vendor/tech-dealz";
 const IG_MAIN = "https://www.instagram.com/techdealz24k/";
 const IG_SECOND = "https://www.instagram.com/techdealzpk/";
@@ -30,7 +28,14 @@ const IG_SECOND = "https://www.instagram.com/techdealzpk/";
 function ImgTile({ src, alt }: { src: string; alt: string }) {
   return (
     /* eslint-disable-next-line @next/next/no-img-element */
-    <img src={src} alt={alt} width={20} height={20} loading="lazy" className="mb-3 h-5 w-5" />
+    <img
+      src={src}
+      alt={alt}
+      width={20}
+      height={20}
+      loading="lazy"
+      className="mb-3 h-5 w-5"
+    />
   );
 }
 
@@ -126,8 +131,7 @@ const REPAIRS: { icon: string; title: string; symptom: string; fix: string }[] =
     {
       icon: "/icons/repair-software.svg",
       title: "Software / Windows install",
-      symptom:
-        "Windows won't start, full of errors, or needs a fresh install.",
+      symptom: "Windows won't start, full of errors, or needs a fresh install.",
       fix: "We install Windows and set the laptop up ready to use.",
     },
     {
@@ -165,24 +169,58 @@ const STEPS = [
 ];
 
 const ACCESSORIES: { icon: string; name: string; line: string }[] = [
-  { icon: "/icons/acc-handsfree.svg", name: "Handsfree", line: "Wired handsfree for calls and music." },
-  { icon: "/icons/acc-cable.svg", name: "Cable", line: "Charging and data cables." },
-  { icon: "/icons/acc-adapter.svg", name: "Adapter", line: "Chargers and power adapters." },
+  {
+    icon: "/icons/acc-handsfree.svg",
+    name: "Handsfree",
+    line: "Wired handsfree for calls and music.",
+  },
+  {
+    icon: "/icons/acc-cable.svg",
+    name: "Cable",
+    line: "Charging and data cables.",
+  },
+  {
+    icon: "/icons/acc-adapter.svg",
+    name: "Adapter",
+    line: "Chargers and power adapters.",
+  },
   { icon: "/icons/acc-buds.svg", name: "Buds", line: "Wireless earbuds." },
-  { icon: "/icons/acc-airpods.svg", name: "AirPods", line: "AirPods and wireless audio." },
-  { icon: "/icons/acc-keyboard.svg", name: "Keyboard", line: "Keyboards for laptop and desktop use." },
-  { icon: "/icons/acc-mouse.svg", name: "Mouse", line: "Wired and wireless mice." },
-  { icon: "/icons/acc-other.svg", name: "Other accessories", line: "If it is a laptop or mobile accessory, ask us." },
+  {
+    icon: "/icons/acc-airpods.svg",
+    name: "AirPods",
+    line: "AirPods and wireless audio.",
+  },
+  {
+    icon: "/icons/acc-keyboard.svg",
+    name: "Keyboard",
+    line: "Keyboards for laptop and desktop use.",
+  },
+  {
+    icon: "/icons/acc-mouse.svg",
+    name: "Mouse",
+    line: "Wired and wireless mice.",
+  },
+  {
+    icon: "/icons/acc-other.svg",
+    name: "Other accessories",
+    line: "If it is a laptop or mobile accessory, ask us.",
+  },
 ];
 
 /* Shop-stock image groups (generic categories only, as in the copy file).
    No text under the figures — the category names appear in the 8 cards
    below (theme-spec §10.5). */
 const ACC_GROUPS = [
-  { img: "/images/acc-audio.png", alt: "Wired handsfree, a coiled cable and a power adapter" },
+  {
+    img: "/images/acc-audio.png",
+    alt: "Wired handsfree, a coiled cable and a power adapter",
+  },
   { img: "/images/acc-buds.png", alt: "Wireless earbuds with a charging case" },
   { img: "/images/acc-keyboard-mouse.png", alt: "A keyboard and a mouse" },
-  { img: "/images/acc-other.png", alt: "A laptop stand, a USB hub and a cleaning cloth" },
+  {
+    img: "/images/acc-other.png",
+    alt: "A laptop stand, a USB hub and a cleaning cloth",
+  },
 ];
 
 const NAV = [
@@ -207,7 +245,7 @@ function SectionHeading({
 }) {
   return (
     <Reveal>
-      <div className={center ? "text-center" : ""}>
+      <div className={`section-heading ${center ? "text-center" : ""}`}>
         <h2 className="mb-3 text-[24px] font-normal leading-[30px] tracking-[-0.025em] lg:text-[32px] lg:leading-[40px]">
           {title}
         </h2>
@@ -236,7 +274,7 @@ export default function Home() {
         <Hero />
 
         {/* ---------- Trust pillars ---------- */}
-        <section className="mx-auto w-[min(100%-48px,1200px)] lg:w-[min(100%-240px,1200px)] scroll-mt-[72px] pb-12 pt-24 lg:scroll-mt-[88px] lg:pb-[72px] lg:pt-[120px]">
+        <section className="trust-pillars mx-auto w-[min(100%-48px,1280px)] scroll-mt-[72px] pb-12 pt-24 lg:scroll-mt-[88px] lg:pb-[72px] lg:pt-[120px]">
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-6">
             {PILLARS.map((p, i) => (
               <Reveal key={p.title} delay={i * 70} className="h-full">
@@ -252,17 +290,19 @@ export default function Home() {
           </div>
         </section>
 
+        <LaptopDiagram />
+
         {/* ---------- What we repair ---------- */}
         <section
           id="repairs"
           className="scroll-mt-[72px] pb-12 pt-24 lg:scroll-mt-[88px] lg:pb-[72px] lg:pt-[120px]"
         >
-          <div className="mx-auto w-[min(100%-48px,1200px)] lg:w-[min(100%-240px,1200px)]">
+          <div className="shell">
             <SectionHeading
-              title="One shop. Every laptop problem. Every day."
+              title="Whatever’s wrong. Let’s make it right."
               intro="If it is a laptop problem, we fix it. Pick your problem below — or just message us on WhatsApp and tell us what is wrong."
             />
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+            <div className="repair-grid">
               {REPAIRS.map((r, i) => (
                 <Reveal
                   key={r.title}
@@ -270,7 +310,10 @@ export default function Home() {
                   mobileDelay={0}
                   className="h-full"
                 >
-                  <article className="card-lift flex h-full min-h-[168px] flex-col border border-line bg-card p-6 lg:p-8">
+                  <article className="repair-card">
+                    <span className="repair-index">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
                     <ImgTile src={r.icon} alt="" />
                     <h3 className="mb-1.5 text-[18px] font-medium leading-[26px] lg:text-[20px] lg:leading-[28px]">
                       {r.title}
@@ -278,9 +321,12 @@ export default function Home() {
                     <p className="mb-2 text-base leading-[26px] text-text">
                       {r.symptom}
                     </p>
-                    <p className="mb-3.5 flex-1 text-base leading-[26px] text-text">
-                      {r.fix}
-                    </p>
+                    <details className="repair-more">
+                      <summary>
+                        How we help <span>+</span>
+                      </summary>
+                      <p>{r.fix}</p>
+                    </details>
                     <a
                       href={WA}
                       className="link-draw inline-flex min-h-11 items-center self-start text-base font-medium text-accent-text"
@@ -291,7 +337,7 @@ export default function Home() {
                 </Reveal>
               ))}
               <Reveal delay={70} mobileDelay={0} className="h-full">
-                <article className="card-lift flex h-full min-h-[168px] flex-col border border-ink bg-ink p-6 text-white lg:p-8">
+                <article className="repair-card repair-card--contact bg-ink text-white">
                   <h3 className="mb-1.5 text-[20px] font-medium leading-[28px]">
                     Something else wrong?
                   </h3>
@@ -310,13 +356,10 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ---------- Interactive laptop diagram (Phase 9) ---------- */}
-        <LaptopDiagram />
-
         {/* ---------- How it works ---------- */}
         <section
           id="how-it-works"
-          className="mx-auto w-[min(100%-48px,1200px)] lg:w-[min(100%-240px,1200px)] scroll-mt-[72px] pb-12 pt-24 lg:scroll-mt-[88px] lg:pb-[72px] lg:pt-[120px]"
+          className="mx-auto w-[min(100%-48px,1280px)] scroll-mt-[72px] pb-12 pt-24 lg:scroll-mt-[88px] lg:pb-[72px] lg:pt-[120px]"
         >
           <SectionHeading
             title="Four steps. No surprises."
@@ -332,26 +375,31 @@ export default function Home() {
                   mobileDelay={i * 60}
                   mobileMaxWidth={1024}
                 >
-                <div className="flex gap-3.5 lg:flex-col">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent-text text-[18px] font-medium text-white">
-                    {i + 1}
-                  </span>
-                  <div>
-                    <h3 className="mb-1 text-[18px] font-medium leading-[26px]">{s.title}</h3>
-                    <p className="text-base leading-[26px] text-text">
-                      {s.text}
-                    </p>
+                  <div className="flex gap-3.5 lg:flex-col">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent-text text-[18px] font-medium text-white">
+                      {i + 1}
+                    </span>
+                    <div>
+                      <h3 className="mb-1 text-[18px] font-medium leading-[26px]">
+                        {s.title}
+                      </h3>
+                      <p className="text-base leading-[26px] text-text">
+                        {s.text}
+                      </p>
+                    </div>
                   </div>
-                </div>
-              </Reveal>
-            ))}
+                </Reveal>
+              ))}
             </ol>
           </HowLine>
         </section>
 
         {/* ---------- Shop stock ---------- */}
-        <section id="shop" className="scroll-mt-[72px] pb-12 pt-24 lg:scroll-mt-[88px] lg:pb-[72px] lg:pt-[120px]">
-          <div className="mx-auto w-[min(100%-48px,1200px)] lg:w-[min(100%-240px,1200px)]">
+        <section
+          id="shop"
+          className="scroll-mt-[72px] pb-12 pt-24 lg:scroll-mt-[88px] lg:pb-[72px] lg:pt-[120px]"
+        >
+          <div className="shell">
             <SectionHeading
               title="Everything under one roof."
               intro="Laptop and mobile accessories, in the shop. Ask on WhatsApp to confirm stock before you come."
@@ -409,13 +457,11 @@ export default function Home() {
         <BeforeAfter />
 
         {/* ---------- Why Tech Dealz ---------- */}
-        <section className="mx-auto w-[min(100%-48px,1200px)] lg:w-[min(100%-240px,1200px)] scroll-mt-[72px] pb-12 pt-24 lg:scroll-mt-[88px] lg:pb-[72px] lg:pt-[120px]">
+        <section className="editorial-section mx-auto w-[min(100%-48px,1280px)] scroll-mt-[72px] pb-12 pt-24 lg:scroll-mt-[88px] lg:pb-[72px] lg:pt-[120px]">
           <div className="grid gap-7 lg:grid-cols-[55fr_45fr]">
             <Reveal>
               <div>
-                <SectionHeading
-                  title="A real repair bench. A shop you can visit."
-                />
+                <SectionHeading title="A real repair bench. A shop you can visit." />
                 <WhyWords />
                 <ul className="mt-4">
                   {[
@@ -446,8 +492,12 @@ export default function Home() {
             </Reveal>
             <Reveal delay={120}>
               <div className="h-full bg-ink-2 p-6 text-white lg:p-8">
-                <h3 className="mb-1 text-[20px] font-medium leading-[28px]">Tech Dealz</h3>
-                <p className="mb-5 text-sm text-muted-dark">Run by Muhammad Arsal</p>
+                <h3 className="mb-1 text-[20px] font-medium leading-[28px]">
+                  Tech Dealz
+                </h3>
+                <p className="mb-5 text-sm text-muted-dark">
+                  Run by Muhammad Arsal
+                </p>
                 <div className="border-t border-line-dark py-2.5">
                   <small className="block text-[13px] text-muted-dark">
                     Address
@@ -460,7 +510,9 @@ export default function Home() {
                   <small className="block text-[13px] text-muted-dark">
                     Hours
                   </small>
-                  <b className="text-base font-medium">Monday–Sunday, 1–11 PM</b>
+                  <b className="text-base font-medium">
+                    Monday–Sunday, 1–11 PM
+                  </b>
                 </div>
                 <div className="border-t border-line-dark py-2.5">
                   <small className="block text-[13px] text-muted-dark">
@@ -474,11 +526,8 @@ export default function Home() {
         </section>
 
         {/* ---------- Reviews ---------- */}
-        <section className="mx-auto w-[min(100%-48px,1200px)] lg:w-[min(100%-240px,1200px)] scroll-mt-[72px] pb-12 pt-24 lg:scroll-mt-[88px] lg:pb-[72px] lg:pt-[120px]">
-          <SectionHeading
-            title="4.9 stars. 30 reviews. One shop."
-            center
-          />
+        <section className="editorial-section mx-auto w-[min(100%-48px,1280px)] scroll-mt-[72px] pb-12 pt-24 lg:scroll-mt-[88px] lg:pb-[72px] lg:pt-[120px]">
+          <SectionHeading title="4.9 stars. 30 reviews. One shop." center />
           <Reveal>
             <div className="mx-auto max-w-[560px] border border-line bg-card px-6 py-8 text-center">
               <div
@@ -490,7 +539,9 @@ export default function Home() {
               <div className="mt-2 text-[32px] font-medium leading-[38px] text-text lg:text-[38px] lg:leading-[44px]">
                 <CountUp />
               </div>
-              <p className="mb-5 text-base leading-[26px] text-text">stars from 30 reviews on MyKarigar</p>
+              <p className="mb-5 text-base leading-[26px] text-text">
+                stars from 30 reviews on MyKarigar
+              </p>
               <a
                 href={MYKARIGAR}
                 target="_blank"
@@ -511,8 +562,11 @@ export default function Home() {
         </section>
 
         {/* ---------- FAQ ---------- */}
-        <section id="faq" className="scroll-mt-[72px] pb-12 pt-24 lg:scroll-mt-[88px] lg:pb-[72px] lg:pt-[120px]">
-          <div className="mx-auto w-[min(100%-48px,1200px)] lg:w-[min(100%-240px,1200px)]">
+        <section
+          id="faq"
+          className="scroll-mt-[72px] pb-12 pt-24 lg:scroll-mt-[88px] lg:pb-[72px] lg:pt-[120px]"
+        >
+          <div className="shell">
             <SectionHeading title="Questions? Answered." />
             <Faq />
           </div>
@@ -521,7 +575,7 @@ export default function Home() {
         {/* ---------- Visit us ---------- */}
         <section
           id="visit"
-          className="mx-auto w-[min(100%-48px,1200px)] lg:w-[min(100%-240px,1200px)] scroll-mt-[72px] pb-12 pt-24 lg:scroll-mt-[88px] lg:pb-[72px] lg:pt-[120px]"
+          className="mx-auto w-[min(100%-48px,1280px)] scroll-mt-[72px] pb-12 pt-24 lg:scroll-mt-[88px] lg:pb-[72px] lg:pt-[120px]"
         >
           <SectionHeading title="Come to the shop." />
           <p className="type-moment">
@@ -537,7 +591,14 @@ export default function Home() {
               <div>
                 <h3 className="mb-1 flex items-center gap-2 text-lg font-medium">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/icons/util-pin.svg" alt="" aria-hidden="true" width={20} height={20} className="h-5 w-5" />
+                  <img
+                    src="/icons/util-pin.svg"
+                    alt=""
+                    aria-hidden="true"
+                    width={20}
+                    height={20}
+                    className="h-5 w-5"
+                  />
                   Address
                 </h3>
                 <p className="mb-3 text-lg font-medium leading-[26px]">
@@ -545,12 +606,26 @@ export default function Home() {
                 </p>
                 <p className="mb-1.5 text-muted-dark">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/icons/util-clock.svg" alt="" aria-hidden="true" width={20} height={20} className="mr-2 inline h-5 w-5 align-[-4px]" />
+                  <img
+                    src="/icons/util-clock.svg"
+                    alt=""
+                    aria-hidden="true"
+                    width={20}
+                    height={20}
+                    className="mr-2 inline h-5 w-5 align-[-4px]"
+                  />
                   Hours — Monday–Sunday, 1–11 PM
                 </p>
                 <p className="mb-5 mt-3 text-[20px] font-medium leading-[28px] text-white">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/icons/util-phone.svg" alt="" aria-hidden="true" width={20} height={20} className="mr-2 inline h-5 w-5 align-[-4px]" />
+                  <img
+                    src="/icons/util-phone.svg"
+                    alt=""
+                    aria-hidden="true"
+                    width={20}
+                    height={20}
+                    className="mr-2 inline h-5 w-5 align-[-4px]"
+                  />
                   {PHONE}
                 </p>
               </div>
@@ -617,8 +692,12 @@ export default function Home() {
       {/* ---------- Footer ---------- */}
       <footer className="bg-ink py-10 text-muted-dark lg:py-14">
         <Reveal>
-          <div className="mx-auto w-[min(100%-48px,1200px)] lg:w-[min(100%-240px,1200px)]">
-            <a href="#home" className="inline-block" aria-label="Tech Dealz — home">
+          <div className="shell">
+            <a
+              href="#home"
+              className="inline-block"
+              aria-label="Tech Dealz — home"
+            >
               {/* Real logo (white artwork, transparent) on the dark ink footer. */}
               <img
                 src="/tech-dealz-logo-light.png"
@@ -630,7 +709,9 @@ export default function Home() {
             </a>
             <div className="mt-8 grid gap-8 lg:grid-cols-3">
               <div>
-                <p className="mb-2 text-[13px] font-medium leading-4 text-muted-dark">Visit</p>
+                <p className="mb-2 text-[13px] font-medium leading-4 text-muted-dark">
+                  Visit
+                </p>
                 <p className="text-base leading-[26px]">
                   <a
                     href={MAP}
@@ -638,15 +719,23 @@ export default function Home() {
                     rel="noopener noreferrer"
                     className="text-white hover:underline"
                   >
-                    Shop No. 24k, Usmania Tower, Rehmat Market, Wapda Town, Lahore
+                    Shop No. 24k, Usmania Tower, Rehmat Market, Wapda Town,
+                    Lahore
                   </a>
                 </p>
-                <p className="mt-1 text-base leading-[26px] text-muted-dark">Mon–Sun 1–11 PM</p>
+                <p className="mt-1 text-base leading-[26px] text-muted-dark">
+                  Mon–Sun 1–11 PM
+                </p>
               </div>
               <div>
-                <p className="mb-2 text-[13px] font-medium leading-4 text-muted-dark">Contact</p>
+                <p className="mb-2 text-[13px] font-medium leading-4 text-muted-dark">
+                  Contact
+                </p>
                 <p className="text-base leading-[26px]">
-                  <a href={TEL} className="font-medium text-white hover:underline">
+                  <a
+                    href={TEL}
+                    className="font-medium text-white hover:underline"
+                  >
                     {PHONE}
                   </a>
                 </p>
@@ -657,20 +746,36 @@ export default function Home() {
                 </p>
                 <p className="mt-1 text-base leading-[26px]">
                   Instagram:{" "}
-                  <a href={IG_MAIN} target="_blank" rel="noopener noreferrer" className="text-muted-dark hover:text-white">
+                  <a
+                    href={IG_MAIN}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-muted-dark hover:text-white"
+                  >
                     @techdealz24k
                   </a>{" "}
                   ·{" "}
-                  <a href={IG_SECOND} target="_blank" rel="noopener noreferrer" className="text-muted-dark hover:text-white">
+                  <a
+                    href={IG_SECOND}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-muted-dark hover:text-white"
+                  >
                     @techdealzpk
                   </a>
                 </p>
               </div>
               <div>
-                <p className="mb-2 text-[13px] font-medium leading-4 text-muted-dark">Explore</p>
+                <p className="mb-2 text-[13px] font-medium leading-4 text-muted-dark">
+                  Explore
+                </p>
                 <nav className="flex flex-col gap-2" aria-label="Footer">
                   {NAV.map((n) => (
-                    <a key={n.href} href={n.href} className="w-fit text-base leading-[26px] text-muted-dark hover:text-white">
+                    <a
+                      key={n.href}
+                      href={n.href}
+                      className="w-fit text-base leading-[26px] text-muted-dark hover:text-white"
+                    >
                       {n.label}
                     </a>
                   ))}

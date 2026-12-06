@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Reveal from "./reveal";
+import { useMediaQuery } from "./motion-helpers";
 
 const FAQS: { q: string; a: string }[] = [
   {
@@ -31,14 +32,9 @@ const FAQS: { q: string; a: string }[] = [
 ];
 
 export default function Faq() {
-  const [open, setOpen] = useState<number | null>(null);
-
-  // Spec §4.11: first item open by default on desktop, all closed on mobile.
-  useEffect(() => {
-    if (window.matchMedia("(min-width: 1024px)").matches) {
-      setOpen(0);
-    }
-  }, []);
+  const desktop = useMediaQuery("(min-width: 1024px)");
+  const [chosen, setOpen] = useState<number | null | undefined>(undefined);
+  const open = chosen === undefined ? (desktop ? 0 : null) : chosen;
 
   return (
     <div>

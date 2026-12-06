@@ -1,6 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState, type RefObject } from "react";
+import {
+  useCallback,
+  useRef,
+  useSyncExternalStore,
+  type RefObject,
+} from "react";
 import {
   useMotionValue,
   useMotionValueEvent,
@@ -15,24 +20,29 @@ import {
    per scroll event, no layout thrash). */
 
 export function useMediaQuery(query: string): boolean {
-  const [matches, setMatches] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia(query);
-    setMatches(mq.matches);
-    const onChange = (e: MediaQueryListEvent) => setMatches(e.matches);
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, [query]);
-  return matches;
+  const subscribe = useCallback(
+    (notify: () => void) => {
+      const media = window.matchMedia(query);
+      media.addEventListener("change", notify);
+      return () => media.removeEventListener("change", notify);
+    },
+    [query],
+  );
+  return useSyncExternalStore(
+    subscribe,
+    () => window.matchMedia(query).matches,
+    () => false,
+  );
 }
 
-/** True only after the first client-side effect — i.e. JS is running. */
+const subscribeMounted = () => () => {};
+/** Stable server snapshot preserves visible, non-animated server HTML. */
 export function useMounted(): boolean {
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-  return mounted;
+  return useSyncExternalStore(
+    subscribeMounted,
+    () => true,
+    () => false,
+  );
 }
 
 export function clamp01(v: number): number {
@@ -70,12 +80,10 @@ export function applyRange(
   rangeRef: RefObject<{ start: number; end: number }>,
   raw: MotionValue<number>,
   start: number,
-  end: number
+  end: number,
 ): void {
   rangeRef.current = { start, end };
-  raw.set(
-    end > start ? clamp01((window.scrollY - start) / (end - start)) : 0
-  );
+  raw.set(end > start ? clamp01((window.scrollY - start) / (end - start)) : 0);
 }
 
 /** Document-relative top of an element (its offset from the page top). */
