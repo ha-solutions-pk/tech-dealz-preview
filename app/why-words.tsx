@@ -7,6 +7,7 @@ import {
   useScroll,
   useSpring,
   useTransform,
+  type MotionValue,
 } from "motion/react";
 import { useMounted } from "./motion-helpers";
 
@@ -30,14 +31,6 @@ export default function WhyWords() {
     offset: ["start end", "end start"],
   });
   const smooth = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
-  /* Word count is a module-level constant, so the hook order is stable. */
-  const opacities = WORDS.map((_, i) =>
-    useTransform(
-      smooth,
-      [i / WORDS.length, (i + 1) / WORDS.length],
-      [0.15, 1]
-    )
-  );
 
   const className = "mb-4 max-w-[640px] text-base leading-[26px] text-text";
 
@@ -48,10 +41,25 @@ export default function WhyWords() {
   return (
     <p ref={ref} className={`why-words ${className}`}>
       {WORDS.map((word, i) => (
-        <motion.span key={`${word}-${i}`} style={{ opacity: opacities[i] }}>
-          {word}{" "}
-        </motion.span>
+        <Word key={`${word}-${i}`} word={word} index={i} progress={smooth} />
       ))}
     </p>
   );
+}
+
+function Word({
+  word,
+  index,
+  progress,
+}: {
+  word: string;
+  index: number;
+  progress: MotionValue<number>;
+}) {
+  const opacity = useTransform(
+    progress,
+    [index / WORDS.length, (index + 1) / WORDS.length],
+    [0.3, 1],
+  );
+  return <motion.span style={{ opacity }}>{word} </motion.span>;
 }

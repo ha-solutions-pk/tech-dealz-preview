@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowIcon } from "./design-icons";
 import { useEffect, useState } from "react";
 import {
   motion,
@@ -50,24 +51,21 @@ export function ScrollProgress() {
 export function SiteHeader() {
   const { scrollY } = useScroll();
   const [shadow, setShadow] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   useMotionValueEvent(scrollY, "change", (y) => setShadow(y > 8));
 
   return (
     <header
-      className={`sticky top-0 z-10 border-b border-line-dark bg-ink${
+      className={`site-header sticky top-0 z-10 border-b border-line-dark bg-ink${
         shadow ? " header-scrolled" : ""
       }`}
     >
-      <div className="mx-auto flex h-14 w-[min(100%-48px,1200px)] lg:w-[min(100%-240px,1200px)] items-center justify-between lg:h-[72px]">
-        <a href="#home" className="flex items-center" aria-label="Tech Dealz — home">
-          {/* Real logo (white artwork, transparent) on the dark ink header. */}
-          <img
-            src="/tech-dealz-logo-light.png"
-            alt="Tech Dealz"
-            width={1024}
-            height={1024}
-            className="h-12 w-auto lg:h-14"
-          />
+      <div className="shell flex h-[76px] items-center justify-between">
+        <a href="#home" className="wordmark" aria-label="Tech Dealz — home">
+          <span className="brand-symbol" aria-hidden="true">
+            t<ArrowIcon />
+          </span>
+          tech<span>dealz</span>
         </a>
         <nav className="hidden items-center gap-7 lg:flex" aria-label="Main">
           {NAV.map((n) => (
@@ -81,6 +79,15 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="flex items-center gap-3">
+          <button
+            type="button"
+            className="mobile-menu-toggle"
+            aria-expanded={menuOpen}
+            aria-controls="mobile-nav"
+            onClick={() => setMenuOpen(!menuOpen)}
+          >
+            {menuOpen ? "Close ×" : "Menu +"}
+          </button>
           <a
             href={TEL}
             className="btn-anim hidden min-h-12 items-center justify-center rounded-[2px] border border-white/40 px-4 text-[15px] font-medium text-white lg:inline-flex"
@@ -95,6 +102,20 @@ export function SiteHeader() {
           </a>
         </div>
       </div>
+      {menuOpen && (
+        <nav
+          id="mobile-nav"
+          className="mobile-nav"
+          aria-label="Mobile navigation"
+        >
+          {NAV.map((n) => (
+            <a key={n.href} href={n.href} onClick={() => setMenuOpen(false)}>
+              {n.label}
+              <ArrowIcon />
+            </a>
+          ))}
+        </nav>
+      )}
     </header>
   );
 }
@@ -118,21 +139,26 @@ export function PhoneActionBar() {
     const heroCtas = document.getElementById("hero-ctas");
     const visitCard = document.getElementById("visit-card");
     if (!heroCtas || !visitCard) return;
+    const anatomy = document.getElementById("laptop-diagram");
+    let anatomyVisible = false;
     let heroVisible = true;
     let visitVisible = false;
-    const update = () => setShow(!heroVisible && !visitVisible);
+    const update = () =>
+      setShow(!heroVisible && !visitVisible && !anatomyVisible);
     const io = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (entry.target === heroCtas) heroVisible = entry.isIntersecting;
           if (entry.target === visitCard) visitVisible = entry.isIntersecting;
+          if (entry.target === anatomy) anatomyVisible = entry.isIntersecting;
         }
         update();
       },
-      { threshold: 0 }
+      { threshold: 0 },
     );
     io.observe(heroCtas);
     io.observe(visitCard);
+    if (anatomy) io.observe(anatomy);
     return () => io.disconnect();
   }, [mounted, reduce]);
 
