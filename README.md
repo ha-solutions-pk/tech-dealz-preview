@@ -19,6 +19,7 @@ npm run build
 
 The static deployment is written to `out/`. No server, database or environment secrets are required.
 
+
 ## Design and laptop explorer
 
 - `app/hero.tsx`: editorial hero with an assembled laptop.
